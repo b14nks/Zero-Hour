@@ -1,6 +1,6 @@
 # Zero Hour
 
-An offline clock for Android 8 and newer with one-time alarms, a lap stopwatch and a countdown timer. Zero Hour uses native Android views and needs no network permission.
+An offline clock for Android 8 and newer with one-time and recurring alarms, a lap stopwatch and a countdown timer. Zero Hour uses native Android views and needs no network permission.
 
 ![Clock and alarm preview](Preview0.png)
 ![Stopwatch and timer preview](Preview1.png)
@@ -21,7 +21,11 @@ This is a custom signed F-Droid v2 repository. It is available only while the la
 
 ## Use
 
-Clock shows 24-hour local time. Add one-time alarms in Alarm. Tap Today or Tomorrow to disable and Off to rearm. The stopwatch records cumulative lap times. Tap Set time for a custom countdown.
+Clock shows 24-hour local time. In **Alarm**, tap **Add alarm**, choose a time, and select any combination of days. Tap **Save** to repeat weekly, or **Once** for a single alert. Saving with no days selected also creates a one-time alarm.
+
+Tap a time to edit its repeat days. Saving enables the alarm. Each time has one schedule. Tap the next date to disable it or **Off** to rearm it with the same days. Snoozing delays the current alert by five minutes and keeps the weekly schedule.
+
+The stopwatch records cumulative lap times. Tap Set time for a custom countdown.
 
 Grant notification and exact alarm access when prompted, then repeat the action. Alerts use Android alarm notifications with Dismiss and, for alarms, a five-minute Snooze. Check alarm volume, notification channel settings and Do Not Disturb with a short test before relying on them. Alerts time out after five minutes. Force-stopping the app prevents alarms. After reboot, scheduled alerts are restored after unlock. A running stopwatch stops at reboot.
 

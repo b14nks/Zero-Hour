@@ -159,44 +159,83 @@ public class Main extends Activity {
   new AlertDialog.Builder(this).setTitle("Timer duration").setView(l).setNegativeButton("Cancel",null)
    .setPositiveButton("Set",(dialog,w)->{l.clearFocus();duration(1000L*(fields[0].getValue()*3600+fields[1].getValue()*60+fields[2].getValue()));}).show();
  }
- void alarmScreen(){
+ void repeatDialog(int minute){
+  int id=minute+10;
+  boolean[] checked=new boolean[7];
+  for(int i=0;i<7;i++)checked[i]=(days(this,id)&(1<<i))!=0;
+  String time=LocalTime.of(minute/60,minute%60).toString();
+  new AlertDialog.Builder(this).setTitle(time+"  /  Repeat weekly")
+   .setMultiChoiceItems(Repeat.DAYS,checked,(dialog,i,on)->checked[i]=on)
+   .setNeutralButton("Once",(dialog,w)->saveAlarm(minute,0))
+   .setNegativeButton("Cancel",null)
+   .setPositiveButton("Save",(dialog,w)->{
+    int mask=0;
+    for(int i=0;i<7;i++)if(checked[i])mask|=1<<i;
+    saveAlarm(minute,mask);
+   }).show();
+ }
+ void saveAlarm(int minute,int mask){
+  if(!ready())return;
+  int id=minute+10;
   Set<String> keys=alarms(this);
-  date.setText("ONE-TIME ALARMS   /   "+keys.size());
+  keys.add(String.format(Locale.US,"%04d",minute));
+  p.edit().putStringSet("alarms",keys).putInt("days"+id,mask).apply();
+  notes(this).cancel(id);
+  arm(this,id,true);
+  show();
+ }
+ LocalDate listDate;
+ void alarmScreen(){
+  listDate=LocalDate.now();
+  Set<String> keys=alarms(this);
+  date.setText("ALARMS   /   "+keys.size());
   LinearLayout list=column();list.setGravity(48);
   if(keys.isEmpty()){
    fill(list,new Mark(this,1,ORANGE),130);fill(list,label("NO ALARMS SET",22,WHITE),50);
-   fill(list,label("Add a time for today or tomorrow",14,MUTED),36);
+   fill(list,label("Set once or repeat on selected days",14,MUTED),36);
   }
   for(String key:keys){
    int minute=Integer.parseInt(key),id=minute+10;long due=get("due"+id);
    LinearLayout r=row();TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?WHITE:MUTED);
-   flex(r,time);
+   LinearLayout edit=column();
+   String repeat=Repeat.label(days(this,id));
+   fill(edit,time,48);
+   fill(edit,label(repeat,13,due>0?MINT:MUTED),20);
+   edit.setContentDescription("Edit repeat days for "+time.getText()+", "+repeat);
+   edit.setFocusable(true);
+   edit.setOnClickListener(v->{if(ready())repeatDialog(minute);});
+   flex(r,edit);
    r.addView(button(due==0?"OFF":when(due),due>0,()->{
     if(due==0&&!ready())return;
-    schedule(this,id,due>0?0:next(minute));show();
+    notes(this).cancel(id);arm(this,id,due==0);show();
    }),dp(106),dp(48));
    r.addView(button("×",false,()->{
-    schedule(this,id,0);notes(this).cancel(id);keys.remove(key);
-    p.edit().putStringSet("alarms",keys).apply();show();
+    arm(this,id,false);notes(this).cancel(id);keys.remove(key);
+    p.edit().remove("days"+id).putStringSet("alarms",keys).apply();show();
    }),dp(48),dp(48));r.getChildAt(2).setContentDescription("Delete "+time.getText());
-   fill(list,r,76);
+   fill(list,r,88);
   }
   ScrollView sc=new ScrollView(this);sc.addView(list);sc.setMinimumHeight(dp(240));flex(body,sc);
+  if(!keys.isEmpty())fill(body,label("Tap a time to edit repeat days",13,MUTED),34);
   fill(body,button("+  ADD ALARM",true,()->{
    if(!ready())return;
    LocalTime t=LocalTime.now().plusMinutes(1);
    new TimePickerDialog(this,(picker,h,m)->{
-    int min=h*60+m;keys.add(String.format(Locale.US,"%04d",min));
-    p.edit().putStringSet("alarms",keys).apply();schedule(this,min+10,next(min));show();
+    repeatDialog(h*60+m);
    },t.getHour(),t.getMinute(),true).show();
   }),54);
  }
  ZonedDateTime local(long t){return Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault());}
- String when(long t){return local(t).toLocalDate().equals(LocalDate.now())?"TODAY":"TOMORROW";}
+ String when(long t){
+  LocalDate d=local(t).toLocalDate(),today=LocalDate.now();
+  if(d.equals(today))return "TODAY";
+  if(d.equals(today.plusDays(1)))return "TOMORROW";
+  return d.format(DateTimeFormatter.ofPattern("EEE d",Locale.US)).toUpperCase(Locale.US);
+ }
  boolean active;
  String alarmState;
  Runnable tick=new Runnable(){public void run(){
-  if(active!=(get("due1")>0)||!Objects.equals(alarmState,summary()))show();
+  if((tab==1&&!LocalDate.now().equals(listDate))||active!=(get("due1")>0)||!Objects.equals(alarmState,summary()))show();
   else update();
   handler.postDelayed(this,tab==2&&get("since")>0?30:250);
  }};

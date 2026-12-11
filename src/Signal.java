@@ -18,12 +18,13 @@ public class Signal extends BroadcastReceiver {
   n.setSound(RingtoneManager.getDefaultUri(4),new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
   notes(c).createNotificationChannel(n);
  }
- static long next(int minute){
-  ZonedDateTime now=ZonedDateTime.now();
-  LocalTime time=LocalTime.of(minute/60,minute%60);
-  ZonedDateTime at=now.toLocalDate().atTime(time).atZone(now.getZone());
-  if(!at.isAfter(now))at=now.toLocalDate().plusDays(1).atTime(time).atZone(now.getZone());
-  return at.toInstant().toEpochMilli();
+ static int days(Context c,int id){return prefs(c).getInt("days"+id,0);}
+ static long next(Context c,int id){
+  return Repeat.next(id-10,days(c,id),ZonedDateTime.now());
+ }
+ static void arm(Context c,int id,boolean enable){
+  prefs(c).edit().remove("snooze"+id).apply();
+  schedule(c,id,enable?next(c,id):0);
  }
  static PendingIntent action(Context c,int id,String op){
   return PendingIntent.getBroadcast(c,id,new Intent(c,Signal.class).setAction(op).putExtra("id",id),FLAGS);
@@ -59,11 +60,15 @@ public class Signal extends BroadcastReceiver {
     long due=p.getLong("due"+id,0);
     if(due==0)return;
     if(id==1)p.edit().remove("left").remove("end").apply();
-    p.edit().remove("due"+id).apply();
+    if(id==1)p.edit().remove("due1").apply();
+    else arm(c,id,days(c,id)!=0);
     alert(c,id);
    }else{
     notes(c).cancel(id);
-    if("snooze".equals(op))schedule(c,id,System.currentTimeMillis()+300000);
+    if("snooze".equals(op)){
+     p.edit().putBoolean("snooze"+id,true).apply();
+     schedule(c,id,System.currentTimeMillis()+300000);
+    }
    }
    return;
   }
@@ -73,11 +78,14 @@ public class Signal extends BroadcastReceiver {
    int a=Integer.parseInt(key)+10;
    long due=p.getLong("due"+a,0);
    if(due>0){
-    if(Intent.ACTION_TIMEZONE_CHANGED.equals(op))due=next(a-10);
-    if(due<=System.currentTimeMillis()){
-     schedule(c,a,0);
-     if(System.currentTimeMillis()-due<300000)alert(c,a);
-    }else schedule(c,a,due);
+    boolean zone=Intent.ACTION_TIMEZONE_CHANGED.equals(op);
+    boolean snoozed=p.getBoolean("snooze"+a,false);
+    ZonedDateTime now=ZonedDateTime.now();
+    long late=now.toInstant().toEpochMilli()-due;
+    long restored=Repeat.restore(a-10,days(c,a),due,snoozed,zone,now);
+    if(snoozed&&late>=0)p.edit().remove("snooze"+a).apply();
+    schedule(c,a,restored);
+    if(late>=0&&late<300000&&(!zone||snoozed))alert(c,a);
    }
   }
   long due=p.getLong("due1",0);
