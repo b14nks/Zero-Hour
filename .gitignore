@@ -1,0 +1,16 @@
+.work/
+.gradle/
+build/
+local.properties
+*.jks
+*.p12
+repo/
+*.pass
+*.keystore
+*.apk
+*.idsig
+*.pem
+*.key
+__pycache__/
+Install.html
+*-QR.svg

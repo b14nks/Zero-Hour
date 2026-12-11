@@ -1,0 +1,274 @@
+package app.pulseclock.android;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.graphics.*;
+import android.os.*;
+import android.provider.Settings;
+import android.view.*;
+import android.widget.*;
+import java.time.*;
+import java.time.format.*;
+import java.util.*;
+import static app.pulseclock.android.Signal.*;
+
+public class Main extends Activity {
+ static final int INK=0xff090c0d, PANEL=0xff141919, ORANGE=0xffff702e, RED=0xffff4141, MINT=0xff78ffce, WHITE=0xffffefcf, MUTED=0xffa2aaa1;
+ final String[] names={"CLOCK","ALARM","STOPWATCH","TIMER"};
+ SharedPreferences p;
+ LinearLayout body,nav;
+ TextView digits,date,status;
+ Scope scope;
+ int tab;
+ Handler handler=new Handler(Looper.getMainLooper());
+ int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
+ int width(){return getResources().getConfiguration().screenWidthDp;}
+ LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setGravity(17);return l;}
+ LinearLayout column(){LinearLayout l=row();l.setOrientation(1);return l;}
+ void fill(LinearLayout l,View v,int height){l.addView(v,-1,dp(height));}
+ void flex(LinearLayout l,View v){l.addView(v,new LinearLayout.LayoutParams(l.getOrientation()==1?-1:0,l.getOrientation()==1?0:-1,1));}
+ TextView label(String text,float size,int color){
+  TextView v=new TextView(this);v.setGravity(17);v.setTypeface(Typeface.MONOSPACE,1);v.setTextSize(size);
+  v.setTextColor(color);v.setText(text);v.setSingleLine();v.setIncludeFontPadding(false);
+  v.setAutoSizeTextTypeUniformWithConfiguration(8,(int)size,1,2);return v;
+ }
+ TextView button(String title,boolean hot,Runnable run){
+  TextView v=label(title,16,hot?INK:WHITE);v.setBackgroundColor(hot?ORANGE:PANEL);
+  v.setOnClickListener(x->run.run());v.setFocusable(true);return v;
+ }
+ void controls(String a,Runnable first,String b,Runnable second){
+  LinearLayout bar=row();flex(bar,button(a,false,first));bar.addView(new View(this),dp(8),1);
+  flex(bar,button(b,true,second));fill(body,bar,54);
+ }
+ protected void onCreate(Bundle state){
+  super.onCreate(state);p=prefs(this);channel(this);
+  if(state!=null)tab=state.getInt("tab");
+  LinearLayout root=column();root.setBackgroundColor(INK);
+  root.setOnApplyWindowInsetsListener((v,i)->{
+   v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());return i;
+  });
+  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+  body=column();body.setPadding(dp(18),dp(8),dp(18),dp(12));
+  ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
+  flex(root,scroll);nav=row();fill(root,nav,70);setContentView(root);show();
+ }
+ protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);}
+ protected void onResume(){super.onResume();show();handler.post(tick);}
+ protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
+ boolean ready(){
+  if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED){
+   requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);return false;
+  }
+  if(!notes(this).areNotificationsEnabled()||notes(this).getNotificationChannel(CHANNEL).getImportance()==0){
+   startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,CHANNEL));return false;
+  }
+  if(Build.VERSION.SDK_INT>=31&&!manager(this).canScheduleExactAlarms()){
+   startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,android.net.Uri.parse("package:"+getPackageName())));return false;
+  }
+  return true;
+ }
+ public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+  super.onRequestPermissionsResult(code,permissions,results);
+  Toast.makeText(this,results.length>0&&results[0]==0?"Alerts enabled. Tap again to schedule.":"Enable notifications in Settings for alarms and timers.",Toast.LENGTH_LONG).show();
+ }
+ void show(){
+  body.removeAllViews();nav.removeAllViews();scope=null;
+  LinearLayout head=row();
+  TextView name=label("ZERO HOUR / 0"+(tab+1),21,ORANGE);name.setGravity(19);flex(head,name);
+  head.addView(new Mark(this,4,ORANGE),dp(64),dp(20));
+  TextView mode=label(names[tab],14,ORANGE);mode.setGravity(21);flex(head,mode);
+  fill(body,head,43);View line=new View(this);line.setBackgroundColor(ORANGE);fill(body,line,2);
+  for(int i=0;i<4;i++){
+   int k=i;boolean on=i==tab;LinearLayout item=column();item.setBackgroundColor(on?ORANGE:PANEL);
+   int color=on?INK:MUTED;fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
+   item.setSelected(on);item.setFocusable(true);item.setOnClickListener(v->{tab=k;show();((ScrollView)body.getParent()).scrollTo(0,0);});flex(nav,item);
+  }
+  date=label("",16,MINT);fill(body,date,48);
+  digits=label("",110,WHITE);digits.setTypeface(Typeface.create("sans-serif-condensed",1));
+  status=label("",14,ORANGE);
+  if(tab==1)alarmScreen();
+  else{
+   scope=new Scope(this);scope.setMinimumHeight(dp(180));flex(body,scope);
+   fill(body,digits,Math.min(122,width()/4));fill(body,status,42);
+   if(tab==0){
+    TextView next=button("",false,()->{tab=1;show();});next.setTextColor(MINT);
+    fill(body,next,50);next.setTag("next");
+   }else if(tab==2)watchScreen();
+   else timerScreen();
+  }
+  update();
+ }
+ long get(String key){return p.getLong(key,0);}
+ long now(){return SystemClock.elapsedRealtime();}
+ long elapsed(){return get("saved")+(get("since")==0?0:Math.max(0,now()-get("since")));}
+ long remaining(){return get("due1")==0?p.getLong("left",p.getLong("duration",300000)):Math.max(0,get("due1")-now());}
+ String fmt(long ms){
+  long s=ms/1000;return String.format(Locale.US,"%02d:%02d:%02d",s/3600,s/60%60,s%60);
+ }
+ String lap(long ms){return fmt(ms)+String.format(Locale.US,".%02d",ms/10%100);}
+ void watchScreen(){
+  boolean running=get("since")!=0;
+  String laps=p.getString("laps","");
+  if(!laps.isEmpty()){
+   ScrollView list=new ScrollView(this);TextView v=new TextView(this);v.setTypeface(Typeface.MONOSPACE);v.setTextColor(MINT);v.setGravity(17);v.setText(laps);list.addView(v);fill(body,list,88);
+  }
+  controls(running?"LAP":"RESET",()->{
+   if(running)p.edit().putString("laps","#"+(get("count")+1)+"   "+lap(elapsed())+"\n"+laps).putLong("count",get("count")+1).apply();
+   else p.edit().remove("laps").remove("count").remove("saved").apply();
+   show();
+  },running?"PAUSE":elapsed()>0?"RESUME":"START",()->{
+   if(running)p.edit().putLong("saved",elapsed()).remove("since").apply();
+   else p.edit().putLong("since",now()).apply();show();
+  });
+ }
+ void duration(long ms){
+  if(ms<=0)return;
+  p.edit().putLong("duration",ms).remove("left").apply();show();
+ }
+ void timerScreen(){
+  boolean running=get("due1")!=0;
+  if(!running){
+   LinearLayout presets=row();
+   for(int m:new int[]{1,5,15,30})flex(presets,button(m+" MIN",false,()->duration(m*60000)));
+   fill(body,presets,48);fill(body,new View(this),8);
+   digits.setOnClickListener(v->chooseDuration());
+  }
+  controls(running||p.contains("left")?"RESET":"SET TIME",()->{
+   if(!running&&!p.contains("left"))chooseDuration();
+   else{schedule(this,1,0);p.edit().remove("left").remove("end").apply();show();}
+  },running?"PAUSE":p.contains("left")?"RESUME":"START",()->{
+   long left=remaining();
+   if(running){
+    schedule(this,1,0);p.edit().putLong("left",Math.max(1000,left)).remove("end").apply();
+   }else{
+    if(!ready())return;
+    notes(this).cancel(1);schedule(this,1,now()+left);
+    p.edit().putLong("end",System.currentTimeMillis()+left).remove("left").apply();
+   }
+   show();
+  });
+ }
+ void chooseDuration(){
+  LinearLayout l=row();NumberPicker[] fields=new NumberPicker[3];
+  long value=remaining()/1000;
+  for(int i=0;i<3;i++){
+   NumberPicker n=fields[i]=new NumberPicker(this);n.setMaxValue(i==0?99:59);
+   n.setValue((int)(i==0?value/3600:i==1?value/60%60:value%60));l.addView(n);
+   l.addView(label(new String[]{" h "," m "," s "}[i],16,ORANGE));
+  }
+  new AlertDialog.Builder(this).setTitle("Timer duration").setView(l).setNegativeButton("Cancel",null)
+   .setPositiveButton("Set",(dialog,w)->{l.clearFocus();duration(1000L*(fields[0].getValue()*3600+fields[1].getValue()*60+fields[2].getValue()));}).show();
+ }
+ void alarmScreen(){
+  Set<String> keys=alarms(this);
+  date.setText("ONE-TIME ALARMS   /   "+keys.size());
+  LinearLayout list=column();list.setGravity(48);
+  if(keys.isEmpty()){
+   fill(list,new Mark(this,1,ORANGE),130);fill(list,label("NO ALARMS SET",22,WHITE),50);
+   fill(list,label("Add a time for today or tomorrow",14,MUTED),36);
+  }
+  for(String key:keys){
+   int minute=Integer.parseInt(key),id=minute+10;long due=get("due"+id);
+   LinearLayout r=row();TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?WHITE:MUTED);
+   flex(r,time);
+   r.addView(button(due==0?"OFF":when(due),due>0,()->{
+    if(due==0&&!ready())return;
+    schedule(this,id,due>0?0:next(minute));show();
+   }),dp(106),dp(48));
+   r.addView(button("×",false,()->{
+    schedule(this,id,0);notes(this).cancel(id);keys.remove(key);
+    p.edit().putStringSet("alarms",keys).apply();show();
+   }),dp(48),dp(48));r.getChildAt(2).setContentDescription("Delete "+time.getText());
+   fill(list,r,76);
+  }
+  ScrollView sc=new ScrollView(this);sc.addView(list);sc.setMinimumHeight(dp(240));flex(body,sc);
+  fill(body,button("+  ADD ALARM",true,()->{
+   if(!ready())return;
+   LocalTime t=LocalTime.now().plusMinutes(1);
+   new TimePickerDialog(this,(picker,h,m)->{
+    int min=h*60+m;keys.add(String.format(Locale.US,"%04d",min));
+    p.edit().putStringSet("alarms",keys).apply();schedule(this,min+10,next(min));show();
+   },t.getHour(),t.getMinute(),true).show();
+  }),54);
+ }
+ ZonedDateTime local(long t){return Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault());}
+ String when(long t){return local(t).toLocalDate().equals(LocalDate.now())?"TODAY":"TOMORROW";}
+ boolean active;
+ String alarmState;
+ Runnable tick=new Runnable(){public void run(){
+  if(active!=(get("due1")>0)||!Objects.equals(alarmState,summary()))show();
+  else update();
+  handler.postDelayed(this,tab==2&&get("since")>0?30:250);
+ }};
+ String summary(){
+  long nearest=Long.MAX_VALUE;int count=0;
+  for(String k:alarms(this)){
+   long t=get("due"+(10+Integer.parseInt(k)));
+   if(t>0){nearest=Math.min(t,nearest);count++;}
+  }
+  return count==0?"NO ALARMS  /  + ADD":"NEXT ALARM   "+when(nearest)+"   "+local(nearest).format(DateTimeFormatter.ofPattern("HH:mm"));
+ }
+ void update(){
+  active=get("due1")>0;alarmState=summary();
+  if(tab==1)return;
+  ZonedDateTime t=ZonedDateTime.now();
+  if(tab==0){
+   date.setText(t.format(DateTimeFormatter.ofPattern("EEE   /   dd MMM yyyy",Locale.US)).toUpperCase(Locale.US));
+   digits.setText(t.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+   status.setText("LOCAL   //   "+t.format(DateTimeFormatter.ofPattern("OOOO",Locale.US)));
+   ((TextView)body.findViewWithTag("next")).setText(alarmState);
+  }else if(tab==2){
+   date.setText(get("since")!=0?"●  RUNNING":elapsed()>0?"PAUSED":"READY");
+   digits.setText(lap(elapsed()));status.setText("LAPS   /   "+get("count"));
+  }else{
+   date.setText(active?"●  COUNTDOWN":p.contains("left")?"PAUSED":"DURATION");
+   digits.setTextColor(active?RED:WHITE);digits.setText(fmt(remaining()+999));status.setText(active?"ENDS   /   "+local(get("end")).format(DateTimeFormatter.ofPattern("HH:mm:ss")):"HRS     MIN     SEC");
+  }
+  scope.invalidate();
+ }
+ static class Mark extends View{
+  int kind,color;Mark(Context c,int k,int col){super(c);kind=k;color=col;}
+  protected void onDraw(Canvas c){
+   float unit=Math.min(getWidth()/60f,getHeight()/32f);
+   if(kind<4)unit=getHeight()/34f;
+   c.translate(getWidth()/2f,getHeight()/2f);c.scale(unit,unit);
+   Paint b=new Paint(1);b.setColor(color);b.setStrokeWidth(2);b.setStyle(Paint.Style.STROKE);
+   if(kind==4){b.setStrokeWidth(5);for(int i=-24;i<24;i+=9)c.drawLine(i-4,8,i+4,-8,b);return;}
+   if(kind==3){c.drawLines(new float[]{-9,-10,9,-10,-9,10,9,10,-7,-10,-7,-6,7,-10,7,-6,-7,10,-7,6,7,10,7,6,-7,-6,7,6,7,-6,-7,6},b);return;}
+   if(kind==1)c.drawLines(new float[]{-12,-6,-7,-11,12,-6,7,-11,-5,9,-8,12,5,9,8,12},b);
+   if(kind==2){c.drawLine(-4,-12,4,-12,b);c.drawLine(0,-12,0,-8,b);c.drawLine(7,-5,10,-8,b);}
+   c.translate(0,kind==0?0:2);c.drawCircle(0,0,kind==0?10:9,b);c.drawLine(0,-6,0,0,b);c.drawLine(0,0,5,2,b);
+  }
+ }
+ class Scope extends View{
+  Paint b=new Paint(1);
+  Scope(Context c){super(c);b.setTypeface(Typeface.MONOSPACE);b.setTextAlign(Paint.Align.CENTER);}
+  void hand(Canvas c,float angle,int length,int width,int color){
+   c.save();c.rotate(angle);b.setColor(color);b.setStrokeWidth(width);c.drawLine(0,14,0,-length,b);c.restore();
+  }
+  protected void onDraw(Canvas c){
+   c.translate(getWidth()/2f,getHeight()/2f);float scale=Math.min(getWidth(),getHeight())/330f;c.scale(scale,scale);
+   b.setStyle(Paint.Style.STROKE);b.setStrokeWidth(1);b.setColor(0xff263633);
+   for(int i=-140;i<=140;i+=20){
+    float edge=(float)Math.sqrt(144*144-i*i);c.drawLine(i,-edge,i,edge,b);c.drawLine(-edge,i,edge,i,b);
+   }
+   c.drawCircle(0,0,145,b);c.drawCircle(0,0,99,b);
+   LocalTime t=LocalTime.now();float sec=tab==0?t.getSecond():tab==2?elapsed()%60000/1000f:60f*remaining()/p.getLong("duration",300000);
+   for(int j=0;j<60;j++){
+    b.setColor(j<sec?(tab==2 && j>=sec-3?RED:ORANGE):0xff40322a);b.setStrokeWidth(9);c.drawLine(0,-158,0,-148,b);
+    b.setColor(j%5==0?WHITE:MUTED);b.setStrokeWidth(j%5==0?3:1);c.drawLine(0,-140,0,j%5==0?-129:-135,b);c.rotate(6);
+   }
+   b.setStyle(Paint.Style.FILL);b.setTextSize(15);b.setColor(WHITE);
+   for(int i=1;i<=12;i++){
+    double a=Math.PI*i/6;c.drawText(""+(tab==0?i:i*5),114*(float)Math.sin(a),5-114*(float)Math.cos(a),b);
+   }
+   if(tab==0){
+    hand(c,t.getHour()*30+t.getMinute()/2f,68,8,WHITE);hand(c,t.getMinute()*6+sec/10,96,5,MINT);
+   }else{
+    b.setTextSize(46);b.setColor(MINT);c.drawText(tab==2?String.format(Locale.US,"%02d",elapsed()/1000%60):Math.round(sec*100/60)+"%",0,16,b);
+    b.setTextSize(12);c.drawText(tab==2?"SECONDS":"REMAINING",0,44,b);
+   }
+   if(tab==0){hand(c,sec*6,132,2,RED);b.setColor(RED);c.drawCircle(0,0,7,b);b.setColor(INK);c.drawCircle(0,0,3,b);}
+  }
+ }
+}

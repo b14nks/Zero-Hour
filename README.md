@@ -1,0 +1,41 @@
+# Zero Hour
+
+An offline clock for Android 8 and newer with one-time alarms, a lap stopwatch and a countdown timer. Zero Hour uses native Android views and needs no network permission.
+
+![Clock and alarm preview](Preview0.png)
+![Stopwatch and timer preview](Preview1.png)
+
+These previews use sample data and the app’s dial drawing code. Fonts and spacing may vary on Android.
+
+## Credits
+
+[Soham Waychal’s Evangelion UI (EVA-UI)](https://www.ff.bio/ui/evangelion) inspired the segmented dials, countdown colors and control panels. The [Evangelion UI repository on GitHub](https://github.com/kernelzeroday/evangelion-ui) is a community mirror by kernelzeroday. Zero Hour implements its own Android controls and graphics.
+
+## Install through F-Droid
+
+1. After following the build instructions below, connect the PC and Android phone to the same trusted private Wi-Fi. Run **Install with F-Droid.cmd** on this PC. If Windows prompts, allow access on private networks only.
+2. On the phone, open the repository settings in a current F-Droid client. Add a repository by scanning the QR code shown in the PC browser or copying the whole URL including the fingerprint.
+3. Refresh the repository, find **Zero Hour**, and install. Keep the terminal open until the download finishes. Close it to stop serving. Disable the local repository when offline to avoid refresh errors.
+
+This is a custom signed F-Droid v2 repository. It is available only while the launcher is running. If your network isolates devices or the address changes, transfer `ZeroHour.apk` directly or relaunch and add the new URL. No public catalog listing has been made.
+
+## Use
+
+Clock shows 24-hour local time. Add one-time alarms in Alarm. Tap Today or Tomorrow to disable and Off to rearm. The stopwatch records cumulative lap times. Tap Set time for a custom countdown.
+
+Grant notification and exact alarm access when prompted, then repeat the action. Alerts use Android alarm notifications with Dismiss and, for alarms, a five-minute Snooze. Check alarm volume, notification channel settings and Do Not Disturb with a short test before relying on them. Alerts time out after five minutes. Force-stopping the app prevents alarms. After reboot, scheduled alerts are restored after unlock. A running stopwatch stops at reboot.
+
+## Build on Windows
+
+Use Python 3.11+ and extract the following under .work, retaining their folder names.
+
+- [Microsoft OpenJDK 17](https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip)
+- [Android platform 35](https://dl.google.com/android/repository/platform-35_r02.zip)
+- [Android build tools 35](https://dl.google.com/android/repository/build-tools_r35_windows.zip)
+
+Run `python build.py`, then `python -m pip install --target .work/packages qrcode==8.2`, `python repository.py --prepare` and `python verify.py`. Update the app version in the manifest and repository script together for future releases.
+
+Keep .work private. Back up its two .p12 signing keys and corresponding .pass files securely. The passwords are stored beside the keys and should be protected together. Losing the keys breaks update continuity. Never distribute .work. Only repo contains public repository files.
+
+
+The Android package ID remains `app.pulseclock.android` so installations of the earlier Pulse Clock builds can update with the original signing key.
