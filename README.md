@@ -37,5 +37,4 @@ Run `python build.py`, then `python -m pip install --target .work/packages qrcod
 
 Keep .work private. Back up its two .p12 signing keys and corresponding .pass files securely. The passwords are stored beside the keys and should be protected together. Losing the keys breaks update continuity. Never distribute .work. Only repo contains public repository files.
 
-
-The Android package ID remains `app.pulseclock.android` so installations of the earlier Pulse Clock builds can update with the original signing key.
+To update an existing installation of Zero Hour, keep the Android package ID unchanged and sign the new APK with the original release key.
