@@ -2,6 +2,18 @@
 
 An offline clock for Android 8 and newer with one-time and recurring alarms, a lap stopwatch and a countdown timer. Zero Hour uses native Android views and needs no network permission.
 
+## Install and update with Obtainium
+
+1. Install [Obtainium](https://obtainium.imranr.dev/) on your Android phone.
+2. In Obtainium, choose **Add app** and paste the GitHub repository URL `https://github.com/b14nks/Zero-Hour`.
+3. Add the app and select **Install**. If Android prompts you, allow Obtainium to install apps.
+
+Obtainium tracks stable GitHub releases. If you already have the same version from the local F-Droid feed, keep it installed and add the repository in Obtainium for future updates. You can disable the local feed.
+
+For a manual install, [download ZeroHour.apk](https://github.com/b14nks/Zero-Hour/releases/latest/download/ZeroHour.apk) or [view the latest release](https://github.com/b14nks/Zero-Hour/releases/latest).
+
+## Preview
+
 ![Clock and alarm preview](Preview0.png)
 ![Stopwatch and timer preview](Preview1.png)
 
@@ -11,7 +23,7 @@ These previews use sample data and the app’s dial drawing code. Fonts and spac
 
 [Soham Waychal’s Evangelion UI (EVA-UI)](https://www.ff.bio/ui/evangelion) inspired the segmented dials, countdown colors and control panels. The [Evangelion UI repository on GitHub](https://github.com/kernelzeroday/evangelion-ui) is a community mirror by kernelzeroday. Zero Hour implements its own Android controls and graphics.
 
-## Install through F-Droid
+## Optional local F-Droid installation
 
 1. After following the build instructions below, connect the PC and Android phone to the same trusted private Wi-Fi. Run **Install with F-Droid.cmd** on this PC. If Windows prompts, allow access on private networks only.
 2. On the phone, open the repository settings in a current F-Droid client. Add a repository by scanning the QR code shown in the PC browser or copying the whole URL including the fingerprint.
