@@ -14,14 +14,29 @@ For a manual install, [download ZeroHour.apk](https://github.com/b14nks/Zero-Hou
 
 ## Preview
 
-![Clock and alarm preview](Preview0.png)
-![Stopwatch and timer preview](Preview1.png)
+| Clock | Alarm | Stopwatch | Timer |
+| --- | --- | --- | --- |
+| ![Digital and Synapse](Preview0.png) | ![Alarm field](Preview1.png) | ![Phase convergence](Preview2.png) | ![Power countdown](Preview3.png) |
 
-These previews use sample data and the app’s dial drawing code. Fonts and spacing may vary on Android.
+Rendered in Android simulation with sample data. [Display settings](Display.png) · [Alarm screen](Ringing.png)
+
+## New in 2.0
+
+Tap the gear in the top bar to select **Digital + Synapse**, **Synapse only** or **Digital only**. The six connector columns fill in ten-second groups. In Synapse only, the top two tracks count hours and minutes. Reduce motion overrides animations. Scanlines, glow, Japanese labels, tap sounds and timer hundredths are independently selectable.
+
+The alarm field is dim when off, orange when armed and mint during a five-minute snooze. It pulses during the last 15 minutes and turns red when ringing. The **Next alarm** widget shows the nearest scheduled alarm and opens the Alarm tab. Your existing digital clock widget remains available.
+
+On supported devices Zero Hour requests full-screen notification access for ringing alarms and finished timers. On Android 14 or later, the gear panel links to the system setting. Android may show a notification instead, especially while the phone is unlocked. Tap it for the full alert. The notification also has action buttons.
+
+Phase convergence compares the last six splits to the mean of all completed laps. Mint is faster, orange slower. The history strip covers up to 24 laps. Sync measures consistency as 100% minus the mean absolute deviation divided by the average lap time, expressed as a percentage and floored at zero.
+
+The timer shows remaining power, switches to amber at 25% and turns red at 10% or during the last ten seconds. Optional hundredths appear in the final minute.
+
+The [1.5 release](https://github.com/b14nks/Zero-Hour/releases/tag/v1.5) remains available as an archive. Android generally blocks installation of older versions over newer ones. Uninstalling clears local app data.
 
 ## Credits
 
-[Soham Waychal’s Evangelion UI (EVA-UI)](https://www.ff.bio/ui/evangelion) inspired the segmented dials, countdown colors and control panels. The [Evangelion UI repository on GitHub](https://github.com/kernelzeroday/evangelion-ui) is a community mirror by kernelzeroday. Zero Hour implements its own Android controls and graphics.
+[Soham Waychal’s Evangelion UI (EVA-UI)](https://www.ff.bio/ui/evangelion) inspired the Synapse connectors, hexagonal fields, phase plots and countdown displays. The [Evangelion UI repository on GitHub](https://github.com/kernelzeroday/evangelion-ui) is a community mirror by kernelzeroday. Zero Hour implements its own Android controls and graphics.
 
 ## Optional local F-Droid installation
 
