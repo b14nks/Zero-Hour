@@ -35,9 +35,11 @@ This is a custom signed F-Droid v2 repository. It is available only while the la
 
 **Clock** shows 24-hour local time. To place a clock on your home screen, open your launcher’s widget picker and drag **Zero Hour** onto the home screen. The widget uses your phone’s local time and 12/24-hour preference. Tap it to open the app.
 
-In **Alarm**, tap **Add alarm**, choose a time and tap **Next**. Tap the sound row to choose an Android alarm tone, then select any combination of days. Tap **Save** to repeat weekly, or **Once** for a single alert. Saving with no days selected also creates a one-time alarm.
+In **Alarm**, tap **Add alarm**, choose a time and tap **Next**. Tap the sound row to choose a tone, then select any combination of days. Tap **Save** to repeat weekly, or **Once** for a single alert. Saving with no days selected also creates a one-time alarm.
 
-Tap an existing time to edit its sound or repeat days. Canceling the sound picker keeps the previous choice. Canceling the editor discards pending changes. Alarms use the default alarm sound until you choose another. If a saved sound becomes unreadable, Zero Hour falls back to the default alarm channel. Android notification settings still apply.
+Tap an existing time to edit its sound or repeat days. In **Alarm / Sound**, select a tone and tap **Preview** to hear up to five seconds at alarm volume. Tap **Stop** to end the preview early. **More** opens Android’s picker for additional sounds. Choose **Default alarm** to follow your system setting.
+
+Tap **Apply** to return to the editor, then **Save** or **Once** to commit the change. Canceling the sound picker keeps the previous choice. Canceling the editor discards pending changes. Alarms use the default alarm sound until you choose another. If a saved sound becomes unreadable, Zero Hour falls back to the default alarm channel. Android notification settings still apply.
 
 Saving enables the alarm. Each time has one schedule. Tap the next date to disable it or **Off** to rearm it with the same days. Snoozing delays the current alert by five minutes and keeps the weekly schedule.
 

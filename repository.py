@@ -28,7 +28,7 @@ def save(name,data):
 def prepare(url):
     (root/'icons').mkdir(parents=True,exist_ok=True)
     (root/'icons/pulse.png').write_bytes(icon())
-    apk='app.pulseclock.android_5.apk'
+    apk='app.pulseclock.android_6.apk'
     shutil.copyfile('ZeroHour.apk',root/apk)
     stamp=int(time.time()*1000)
     details=dict(name={'en-US':'Zero Hour'},description={'en-US':'Local clock, one-time and recurring alarms, stopwatch with laps and countdown timer.'},icon={'en-US':info('icons/pulse.png')})
@@ -37,7 +37,7 @@ def prepare(url):
     meta=dict(**details,summary={'en-US':'Offline clock with four modes'},added=stamp,lastUpdated=stamp,preferredSigner=signer)
     perms=[dict(name='android.permission.'+s) for s in ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','RECEIVE_BOOT_COMPLETED','VIBRATE']]
     perms[1]['maxSdkVersion']=32
-    manifest=dict(versionName='1.4',versionCode=5,usesSdk=dict(minSdkVersion=26,targetSdkVersion=35),signer=dict(sha256=[signer]),usesPermission=perms)
+    manifest=dict(versionName='1.5',versionCode=6,usesSdk=dict(minSdkVersion=26,targetSdkVersion=35),signer=dict(sha256=[signer]),usesPermission=perms)
     version=dict(added=stamp,file=info(apk),manifest=manifest)
     package=dict(metadata=meta,versions={info(apk)['sha256']:version})
     save('index-v2.json',dict(repo=repo,packages={'app.pulseclock.android':package}))
@@ -63,7 +63,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):self.serve(True)
     def serve(self,body):
         path=self.path.split('?')[0]
-        files=['entry.jar','entry.json','index-v2.json','icons/pulse.png','app.pulseclock.android_5.apk']
+        files=['entry.jar','entry.json','index-v2.json','icons/pulse.png','app.pulseclock.android_6.apk']
         if path not in ['/fdroid/repo/'+f for f in files]:
             self.send_error(404)
             return

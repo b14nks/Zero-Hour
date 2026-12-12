@@ -19,6 +19,7 @@ final class AlarmEditor {
  int minute,mask;
  String sound;
  TextView tone;
+ ToneDialog sounds;
  TimePicker picker;
 
  AlarmEditor(Main h,int time,boolean first,Bundle state){
@@ -45,15 +46,20 @@ final class AlarmEditor {
   dialog.setOnDismissListener(d->{if(h.editor==this)h.editor=null;});
   dialog.show();
   dialog.getWindow().setLayout(h.dp(Math.min(420,h.width()-16)),ViewGroup.LayoutParams.WRAP_CONTENT);
+  if(!first&&state!=null&&state.getBoolean("soundOpen"))
+   sounds=new ToneDialog(this,state.getString("pendingSound"));
  }
  String format(int m){return java.time.LocalTime.of(m/60,m%60).toString();}
  void action(String title,boolean hot,Runnable run){
+  action(actions,title,hot,run);
+ }
+ void action(LinearLayout target,String title,boolean hot,Runnable run){
   Button b=new Button(dialog.getContext());
   b.setText(title);b.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
   b.setAutoSizeTextTypeUniformWithConfiguration(10,16,1,2);b.setMaxLines(1);
   b.setPadding(host.dp(3),0,host.dp(3),0);b.setTextColor(hot?INK:WHITE);
   b.setBackgroundColor(hot?ORANGE:PANEL);b.setOnClickListener(v->run.run());
-  host.flex(actions,b);
+  host.flex(target,b);
  }
  void timePage(){
   picker=(TimePicker)dialog.getLayoutInflater().inflate(R.layout.alarm_time,content,false);
@@ -68,7 +74,7 @@ final class AlarmEditor {
  }
  void repeatPage(){
   Main h=host;
-  tone=h.button("",false,this::pick);tone.setTextColor(MINT);
+  tone=h.button("",false,()->sounds=new ToneDialog(this,sound));tone.setTextColor(MINT);
   updateTone();
   h.fill(content,tone,54);
   h.fill(content,h.label("REPEAT WEEKLY",15,ORANGE),38);
@@ -90,7 +96,7 @@ final class AlarmEditor {
   tone.setText("♪  "+label);tone.setContentDescription("Change alarm sound, "+label);
  }
  void pick(){
-  Uri current=AlarmTone.readable(host,sound);
+  Uri current=AlarmTone.readable(host,sounds.selection);
   Intent i=new Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
    .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE,RingtoneManager.TYPE_ALARM)
    .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE,"Alarm sound")
@@ -103,12 +109,7 @@ final class AlarmEditor {
  }
  void result(Intent data){
   Uri uri=data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-  if(uri==null)return;
-  sound=RingtoneManager.isDefault(uri)?null:uri.toString();
-  if(sound!=null&&AlarmTone.readable(host,sound)==null){
-   sound=null;message("Sound unavailable. Using default alarm.");
-  }
-  updateTone();
+  if(uri!=null&&sounds!=null)sounds.picked(uri);
  }
  void message(String text){Toast.makeText(host,text,Toast.LENGTH_LONG).show();}
  void save(int days){
@@ -116,6 +117,9 @@ final class AlarmEditor {
   host.saveAlarm(minute,days,sound);dialog.dismiss();
  }
  void store(Bundle b){
+  if(sounds!=null&&sounds.isShowing()){
+   b.putBoolean("soundOpen",true);b.putString("pendingSound",sounds.selection);
+  }
   b.putInt("minute",minute);b.putInt("mask",mask);
   b.putString("tone",sound);b.putBoolean("first",choosingTime);
  }

@@ -76,14 +76,14 @@ public class Main extends Activity {
    editor=new AlarmEditor(this,state.getInt("minute"),state.getBoolean("first"),state);
  }
  protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);if(editor!=null)editor.store(b);}
- protected void onDestroy(){if(editor!=null)editor.dialog.dismiss();super.onDestroy();}
+ protected void onDestroy(){if(editor!=null){if(editor.sounds!=null)editor.sounds.dismiss();editor.dialog.dismiss();}super.onDestroy();}
  protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
   if(request==AlarmEditor.PICK&&result==RESULT_OK&&data!=null&&editor!=null&&!editor.choosingTime)
    editor.result(data);
  }
  protected void onResume(){super.onResume();show();handler.post(tick);}
- protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
+ protected void onPause(){handler.removeCallbacks(tick);if(editor!=null&&editor.sounds!=null)editor.sounds.stopPreview();super.onPause();}
  boolean ready(){
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED){
    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);return false;
