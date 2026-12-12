@@ -13,7 +13,7 @@ import java.util.*;
 import static app.zerohour.android.Signal.*;
 
 public class Main extends Activity {
- static final int INK=0xff090c0d, PANEL=0xff141919, ORANGE=0xffff702e, RED=0xffff4141, MINT=0xff78ffce, WHITE=0xffffefcf, MUTED=0xffa2aaa1;
+ Palette colors;
  final String[] names={"CLOCK","ALARM","STOPWATCH","TIMER"};
  SharedPreferences p;
  LinearLayout body,nav;
@@ -34,7 +34,7 @@ public class Main extends Activity {
   v.setAutoSizeTextTypeUniformWithConfiguration(8,(int)size,1,2);return v;
  }
  TextView button(String title,boolean hot,Runnable run){
-  TextView v=label(title,16,hot?INK:WHITE);v.setBackgroundColor(hot?ORANGE:PANEL);
+  TextView v=label(title,16,hot?colors.bg:colors.fg);colors.surface(v,hot?colors.accent:colors.panel);
   v.setSoundEffectsEnabled(p.getBoolean("effects",false));v.setOnClickListener(x->run.run());v.setFocusable(true);return v;
  }
  void controls(String a,Runnable first,String b,Runnable second){
@@ -42,23 +42,27 @@ public class Main extends Activity {
   flex(bar,button(b,true,second));fill(body,bar,54);
  }
  protected void onCreate(Bundle state){
+  colors=Palette.current(this);
+  if(colors==Palette.PAPER)setTheme(R.style.PaperApp);
+  else if(colors==Palette.NOTHING)setTheme(R.style.NothingApp);
   super.onCreate(state);p=prefs(this);channel(this);
   if(state!=null)tab=state.getInt("tab");
   else if("alarms".equals(getIntent().getAction()))tab=1;
-  LinearLayout root=column();root.setBackgroundColor(INK);
+  LinearLayout root=column();root.setBackgroundColor(colors.bg);
   root.setOnApplyWindowInsetsListener((v,i)->{
    v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
   });
-  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|
+   (colors==Palette.PAPER?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
   LinearLayout header=column();header.setPadding(dp(18),dp(8),dp(18),0);
   LinearLayout head=row();
-  TextView name=label("ZEROHOUR /",21,ORANGE);
+  TextView name=label("ZEROHOUR /",21,colors.accent);
   name.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(21),1,0);
   name.setHorizontallyScrolling(false);name.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
   flex(head,name);
   indicator=new TextView(this);
   indicator.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
-  indicator.setTextColor(ORANGE);
+  indicator.setTextColor(colors.accent);
   indicator.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
    Math.min(dp(26),android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,21,getResources().getDisplayMetrics())));
   indicator.setMaxLines(1);indicator.setHorizontallyScrolling(false);
@@ -66,13 +70,13 @@ public class Main extends Activity {
   int reserve=(int)Math.ceil(indicator.getPaint().measureText("00"))+dp(12);
   head.addView(indicator,reserve,dp(43));
   TextView gear=button("⚙",false,()->settings=new DisplayPanel(this));
-  gear.setTextColor(ORANGE);gear.setBackgroundColor(INK);gear.setContentDescription("Display settings");
+  gear.setTextColor(colors.accent);gear.setBackgroundColor(colors.bg);gear.setContentDescription("Display settings");
   gear.setAutoSizeTextTypeUniformWithConfiguration(14,25,1,1);
   head.addView(gear,dp(48),dp(48));
-  mode=label("",14,ORANGE);mode.setGravity(21);
+  mode=label("",14,colors.accent);mode.setGravity(21);
   mode.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(16),1,0);
   mode.setHorizontallyScrolling(false);flex(head,mode);
-  fill(header,head,48);View line=new View(this);line.setBackgroundColor(ORANGE);fill(header,line,2);
+  fill(header,head,48);View line=new View(this);line.setBackgroundColor(colors.accent);fill(header,line,2);
   fill(root,header,58);
   body=column();body.setPadding(dp(18),0,dp(18),dp(12));
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
@@ -122,13 +126,13 @@ public class Main extends Activity {
   mode.setText(names[tab]);
   if(tab==0)((ScrollView)body.getParent()).scrollTo(0,0);
   for(int i=0;i<4;i++){
-   int k=i;boolean on=i==tab;LinearLayout item=column();item.setBackgroundColor(on?ORANGE:PANEL);
-   int color=on?INK:MUTED;fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
+   int k=i;boolean on=i==tab;LinearLayout item=column();colors.surface(item,on?colors.accent:colors.panel);
+   int color=on?colors.bg:colors.muted;fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
    item.setSoundEffectsEnabled(p.getBoolean("effects",false));item.setSelected(on);item.setFocusable(true);item.setOnClickListener(v->{tab=k;show();((ScrollView)body.getParent()).scrollTo(0,0);});flex(nav,item);
   }
-  date=label("",16,MINT);fill(body,date,48);
-  digits=label("",110,WHITE);digits.setTypeface(Typeface.create("sans-serif-condensed",1));
-  status=label("",14,ORANGE);
+  date=label("",16,colors.secondary);fill(body,date,48);
+  digits=label("",110,colors.fg);digits.setTypeface(Typeface.create("sans-serif-condensed",1));
+  status=label("",14,colors.accent);
   if(tab==1)alarmScreen();
   else{
    scope=new Console(this);
@@ -136,7 +140,7 @@ public class Main extends Activity {
    if(tab==2)fill(body,digits,Math.min(104,width()/4));
    fill(body,status,40);
    if(tab==0){
-    TextView next=button("",false,()->{tab=1;show();});next.setTextColor(MINT);
+    TextView next=button("",false,()->{tab=1;show();});next.setTextColor(colors.secondary);
     fill(body,next,50);next.setTag("next");
    }else if(tab==2)watchScreen();
    else timerScreen();
@@ -155,7 +159,7 @@ public class Main extends Activity {
   boolean running=get("since")!=0;
   String laps=p.getString("laps","");
   if(!laps.isEmpty()){
-   ScrollView list=new ScrollView(this);TextView v=new TextView(this);v.setTypeface(Typeface.MONOSPACE);v.setTextColor(MINT);v.setGravity(17);StringBuilder splits=new StringBuilder();
+   ScrollView list=new ScrollView(this);TextView v=new TextView(this);v.setTypeface(Typeface.MONOSPACE);v.setTextColor(colors.secondary);v.setGravity(17);StringBuilder splits=new StringBuilder();
    long[] values=scope.laps.values;
    for(int j=values.length-1;j>=0;j--)splits.append("#").append(j+1).append("   ").append(lap(values[j])).append(String.format(Locale.US,"   %+.2fs%n",(values[j]-scope.laps.mean)/1000));
    v.setText(splits);list.addView(v);fill(body,list,88);
@@ -202,7 +206,7 @@ public class Main extends Activity {
   for(int i=0;i<3;i++){
    NumberPicker n=fields[i]=new NumberPicker(this);n.setMaxValue(i==0?99:59);
    n.setValue((int)(i==0?value/3600:i==1?value/60%60:value%60));l.addView(n);
-   l.addView(label(new String[]{" h "," m "," s "}[i],16,ORANGE));
+   l.addView(label(new String[]{" h "," m "," s "}[i],16,colors.accent));
   }
   new AlertDialog.Builder(this).setTitle("Timer duration").setView(l).setNegativeButton("Cancel",null)
    .setPositiveButton("Set",(dialog,w)->{l.clearFocus();duration(1000L*(fields[0].getValue()*3600+fields[1].getValue()*60+fields[2].getValue()));}).show();
@@ -227,17 +231,17 @@ public class Main extends Activity {
   date.setText("FIELD MONITOR   /   "+keys.size()+(p.getBoolean("jp",true)?"   絶対領域":""));
   LinearLayout list=column();list.setGravity(48);
   if(keys.isEmpty()){
-   fill(list,new Mark(this,1,ORANGE),130);fill(list,label("NO ALARMS SET",22,WHITE),50);
-   fill(list,label("Set once or repeat on selected days",14,MUTED),36);
+   fill(list,new Mark(this,1,colors.accent),130);fill(list,label("NO ALARMS SET",22,colors.fg),50);
+   fill(list,label("Set once or repeat on selected days",14,colors.muted),36);
   }
   for(String key:keys){
    int minute=Integer.parseInt(key),id=minute+10;long due=get("due"+id);
    boolean ringing=live.contains(id);
-   LinearLayout r=new HexField(this,id,ringing);TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?WHITE:MUTED);
+   LinearLayout r=new HexField(this,id,ringing);TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?colors.fg:colors.muted);
    LinearLayout edit=column();
    String repeat=Repeat.label(days(this,id));
    fill(edit,time,48);
-   fill(edit,label(repeat,13,due>0?MINT:MUTED),20);
+   fill(edit,label(repeat,13,due>0?colors.secondary:colors.muted),20);
    edit.setContentDescription("Edit sound and repeat days for "+time.getText()+", "+repeat);
    edit.setFocusable(true);
    edit.setOnClickListener(v->{if(ready())repeatDialog(minute);});
@@ -251,11 +255,11 @@ public class Main extends Activity {
     arm(this,id,false);notes(this).cancel(id);keys.remove(key);
     p.edit().remove("days"+id).remove(AlarmTone.key(minute)).putStringSet("alarms",keys).apply();show();
    }),dp(48),dp(48));r.getChildAt(2).setContentDescription("Delete "+time.getText());
-   if(ringing||p.getBoolean("snooze"+id,false))r.getChildAt(1).setBackgroundColor(ringing?RED:MINT);
+   if(ringing||p.getBoolean("snooze"+id,false))colors.surface(r.getChildAt(1),ringing?colors.alert:colors.secondary);
    fill(list,r,96);
   }
   ScrollView sc=new ScrollView(this);sc.addView(list);sc.setMinimumHeight(dp(240));flex(body,sc);
-  if(!keys.isEmpty())fill(body,label("Tap a time for sound and repeat days",13,MUTED),34);
+  if(!keys.isEmpty())fill(body,label("Tap a time for sound and repeat days",13,colors.muted),34);
   fill(body,button("+  ADD ALARM",true,()->{
    if(!ready())return;
    LocalTime t=LocalTime.now().plusMinutes(1);

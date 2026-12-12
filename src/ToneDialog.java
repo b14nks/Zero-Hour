@@ -11,9 +11,9 @@ import android.os.Build;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
-import static app.zerohour.android.Main.*;
 
 final class ToneDialog extends Dialog {
+ final Palette colors;
  final AlarmEditor owner;
  final Main h;
  final RadioGroup choices;
@@ -24,16 +24,16 @@ final class ToneDialog extends Dialog {
  Ringtone playing;
 
  ToneDialog(AlarmEditor editor,String pending){
-  super(editor.host,R.style.AlarmPanel);
+  super(editor.host,editor.host.colors.dialog);colors=editor.host.colors;
   owner=editor;h=editor.host;selection=pending;
   LinearLayout panel=h.column();
-  panel.setPadding(h.dp(16),h.dp(12),h.dp(16),h.dp(12));panel.setBackgroundColor(INK);
-  TextView title=h.label("ALARM   /   SOUND",22,ORANGE);
+  panel.setPadding(h.dp(16),h.dp(12),h.dp(16),h.dp(12));panel.setBackgroundColor(colors.bg);
+  TextView title=h.label("ALARM   /   SOUND",22,colors.accent);
   if(Build.VERSION.SDK_INT>=28)title.setAccessibilityHeading(true);
   h.fill(panel,title,42);
-  View rule=new View(h);rule.setBackgroundColor(ORANGE);h.fill(panel,rule,2);
+  View rule=new View(h);rule.setBackgroundColor(colors.accent);h.fill(panel,rule,2);
   preview=h.button("▶  PREVIEW",false,this::togglePreview);
-  preview.setTextColor(MINT);h.fill(panel,preview,50);
+  preview.setTextColor(colors.secondary);h.fill(panel,preview,50);
   ScrollView scroll=new ScrollView(h);
   choices=new RadioGroup(getContext());
   choices.setOrientation(LinearLayout.VERTICAL);
@@ -79,7 +79,7 @@ final class ToneDialog extends Dialog {
   if(rows.containsKey(uri))return;
   RadioButton row=new RadioButton(getContext());
   row.setId(View.generateViewId());row.setTypeface(Typeface.MONOSPACE);
-  row.setText(label==null?"Alarm tone":label);row.setTextColor(WHITE);
+  row.setText(label==null?"Alarm tone":label);row.setTextColor(colors.fg);
   row.setMinHeight(h.dp(52));row.setPadding(h.dp(8),h.dp(6),h.dp(4),h.dp(6));
   row.setOnClickListener(v->select(uri));
   rows.put(uri,row);choices.addView(row,-1,-2);
@@ -89,7 +89,7 @@ final class ToneDialog extends Dialog {
   RadioButton selected=rows.get(uri);
   choices.check(selected.getId());
   for(RadioButton r:rows.values()){
-   r.setTextColor(r==selected?MINT:WHITE);
+   r.setTextColor(r==selected?colors.secondary:colors.fg);
    r.jumpDrawablesToCurrentState();
   }
  }

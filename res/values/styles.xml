@@ -6,4 +6,55 @@
   <item name="android:textColorPrimary">#ffefcf</item>
   <item name="android:colorControlNormal">#a2aaa1</item>
  </style>
+ <style name="NothingApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#ff493e</item>
+  <item name="android:colorControlActivated">#ff493e</item>
+  <item name="android:windowBackground">#101010</item>
+  <item name="android:textColorPrimary">#f6f6f6</item>
+  <item name="android:colorControlNormal">#bcbcbc</item>
+  <item name="android:colorBackground">#101010</item>
+  <item name="android:alertDialogTheme">@style/NothingAlert</item>
+ </style>
+ <style name="NothingPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ff493e</item>
+  <item name="android:colorControlActivated">#ff493e</item>
+  <item name="android:windowBackground">#101010</item>
+  <item name="android:textColorPrimary">#f6f6f6</item>
+  <item name="android:colorControlNormal">#bcbcbc</item>
+  <item name="android:colorBackground">#101010</item>
+ </style>
+ <style name="NothingAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#ff493e</item>
+  <item name="android:colorControlActivated">#ff493e</item>
+  <item name="android:windowBackground">#101010</item>
+  <item name="android:textColorPrimary">#f6f6f6</item>
+  <item name="android:colorControlNormal">#bcbcbc</item>
+  <item name="android:colorBackground">#101010</item>
+ </style>
+ <style name="PaperApp" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:colorAccent">#595e53</item>
+  <item name="android:colorControlActivated">#595e53</item>
+  <item name="android:windowBackground">#f6f5ed</item>
+  <item name="android:textColorPrimary">#20221e</item>
+  <item name="android:colorControlNormal">#5b5e54</item>
+  <item name="android:colorBackground">#f6f5ed</item>
+  <item name="android:alertDialogTheme">@style/PaperAlert</item>
+  <item name="android:windowLightStatusBar">true</item>
+ </style>
+ <style name="PaperPanel" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+  <item name="android:colorAccent">#595e53</item>
+  <item name="android:colorControlActivated">#595e53</item>
+  <item name="android:windowBackground">#f6f5ed</item>
+  <item name="android:textColorPrimary">#20221e</item>
+  <item name="android:colorControlNormal">#5b5e54</item>
+  <item name="android:colorBackground">#f6f5ed</item>
+ </style>
+ <style name="PaperAlert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#595e53</item>
+  <item name="android:colorControlActivated">#595e53</item>
+  <item name="android:windowBackground">#f6f5ed</item>
+  <item name="android:textColorPrimary">#20221e</item>
+  <item name="android:colorControlNormal">#5b5e54</item>
+  <item name="android:colorBackground">#f6f5ed</item>
+ </style>
 </resources>

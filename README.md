@@ -20,6 +20,16 @@ Obtainium tracks stable GitHub releases. If you already have the same version fr
 
 For a manual install, [download ZeroHour.apk](https://github.com/b14nks/Zero-Hour/releases/latest/download/ZeroHour.apk) or [view the latest release](https://github.com/b14nks/Zero-Hour/releases/latest).
 
+## Themes
+
+Tap the gear, choose **EVA-UI**, **Nothing** or **Paper**, then tap **Apply**. The selection stays on this device and updates both home-screen widgets. You can switch themes without changing your clock face, alarms or timers.
+
+| EVA-UI (default) | Nothing | Paper |
+| --- | --- | --- |
+| ![EVA-UI](Preview0.png) | ![Nothing](Nothing.png) | ![Paper](Paper.png) |
+
+Nothing uses dotted digits, rounded controls and a red accent. Paper uses a warm light background, olive accents and plain numerals. Both palettes follow [KRNL](https://github.com/b14nks/KRNL).
+
 ## Preview
 
 | Clock | Alarm | Stopwatch | Timer |

@@ -4,16 +4,16 @@ import android.content.*;
 import android.graphics.*;
 import android.os.SystemClock;
 import android.widget.LinearLayout;
-import static app.zerohour.android.Main.*;
 
 final class HexField extends LinearLayout {
+ final Palette colors;
  final Paint brush=new Paint(1);
  final Path hex=new Path();
  final int id;
  final SharedPreferences p;
  final boolean motion,breach;
  HexField(Context c,int id,boolean breach){
-  super(c);this.id=id;this.breach=breach;p=Signal.prefs(c);motion=Console.motion(p);
+  super(c);colors=Palette.current(c);this.id=id;this.breach=breach;p=Signal.prefs(c);motion=Console.motion(p);
   setGravity(17);setWillNotDraw(false);
  }
  static void draw(Canvas c,int w,int h,float r,int color,float strength,boolean animate,Paint b,Path hex){
@@ -40,7 +40,7 @@ final class HexField extends LinearLayout {
  @Override protected void onDraw(Canvas c){
   long left=p.getLong("due"+id,0)-System.currentTimeMillis();
   boolean snooze=p.getBoolean("snooze"+id,false);
-  int color=breach?RED:left<=0?MUTED:snooze?MINT:ORANGE;
+  int color=breach?colors.alert:left<=0?colors.muted:snooze?colors.secondary:colors.accent;
   float strength=breach?1:left<=0?0:snooze?Math.max(0,1-left/300000f):.55f;
   boolean moving=motion&&(breach||left>0&&left<=900000);
   draw(c,getWidth(),getHeight(),getResources().getDisplayMetrics().density*(breach?25:13),color,strength,moving,brush,hex);

@@ -8,9 +8,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
-import static app.zerohour.android.Main.*;
 
 final class AlarmEditor {
+ final Palette colors;
  static final int PICK=17;
  final Main host;
  final Dialog dialog;
@@ -24,14 +24,14 @@ final class AlarmEditor {
 
  AlarmEditor(Main h,int time,boolean first,Bundle state){
   host=h;minute=time;choosingTime=first;
-  dialog=new Dialog(h,R.style.AlarmPanel);
+  colors=h.colors;dialog=new Dialog(h,colors.dialog);
   panel=h.column();content=h.column();actions=h.row();
   panel.setPadding(h.dp(16),h.dp(12),h.dp(16),h.dp(12));
-  panel.setBackgroundColor(INK);
-  TextView heading=h.label(first?"ALARM   /   SET TIME":"ALARM   /   "+format(time),22,ORANGE);
+  panel.setBackgroundColor(colors.bg);
+  TextView heading=h.label(first?"ALARM   /   SET TIME":"ALARM   /   "+format(time),22,colors.accent);
   if(android.os.Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
   h.fill(panel,heading,42);
-  View stripe=new View(h);stripe.setBackgroundColor(ORANGE);h.fill(panel,stripe,2);
+  View stripe=new View(h);stripe.setBackgroundColor(colors.accent);h.fill(panel,stripe,2);
   ScrollView scroll=new ScrollView(h);scroll.addView(content);
   panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
   h.fill(panel,actions,52);
@@ -57,8 +57,8 @@ final class AlarmEditor {
   Button b=new Button(dialog.getContext());
   b.setText(title);b.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
   b.setAutoSizeTextTypeUniformWithConfiguration(10,16,1,2);b.setMaxLines(1);
-  b.setPadding(host.dp(3),0,host.dp(3),0);b.setTextColor(hot?INK:WHITE);
-  b.setBackgroundColor(hot?ORANGE:PANEL);b.setOnClickListener(v->run.run());
+  b.setPadding(host.dp(3),0,host.dp(3),0);b.setTextColor(hot?colors.bg:colors.fg);
+  colors.surface(b,hot?colors.accent:colors.panel);b.setOnClickListener(v->run.run());
   host.flex(target,b);
  }
  void timePage(){
@@ -74,19 +74,19 @@ final class AlarmEditor {
  }
  void repeatPage(){
   Main h=host;
-  tone=h.button("",false,()->sounds=new ToneDialog(this,sound));tone.setTextColor(MINT);
+  tone=h.button("",false,()->sounds=new ToneDialog(this,sound));tone.setTextColor(colors.secondary);
   updateTone();
   h.fill(content,tone,54);
-  h.fill(content,h.label("REPEAT WEEKLY",15,ORANGE),38);
+  h.fill(content,h.label("REPEAT WEEKLY",15,colors.accent),38);
   for(int i=0;i<7;i++){
    int bit=1<<i;
    CheckBox day=new CheckBox(dialog.getContext());
-   day.setText(Repeat.DAYS[i]);day.setTextColor(WHITE);day.setTypeface(Typeface.MONOSPACE);
+   day.setText(Repeat.DAYS[i]);day.setTextColor(colors.fg);day.setTypeface(Typeface.MONOSPACE);
    day.setChecked((mask&bit)!=0);
    day.setOnCheckedChangeListener((v,on)->mask=on?mask|bit:mask&~bit);
    h.fill(content,day,48);
   }
-  h.fill(content,h.label("No days selected = one time",13,MUTED),34);
+  h.fill(content,h.label("No days selected = one time",13,colors.muted),34);
   action("Once",false,()->save(0));
   action("Save",true,()->save(mask));
  }
