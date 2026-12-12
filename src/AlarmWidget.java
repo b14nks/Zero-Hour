@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.appwidget.*;
 import android.content.*;
@@ -6,7 +6,7 @@ import android.graphics.*;
 import android.widget.RemoteViews;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
-import static app.pulseclock.android.Main.*;
+import static app.zerohour.android.Main.*;
 
 public final class AlarmWidget extends AppWidgetProvider {
  static void refresh(Context c){

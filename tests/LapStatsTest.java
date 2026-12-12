@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 public final class LapStatsTest {
  static void check(boolean value){if(!value)throw new AssertionError();}

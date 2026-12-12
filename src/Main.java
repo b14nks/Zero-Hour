@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
@@ -10,7 +10,7 @@ import android.widget.*;
 import java.time.*;
 import java.time.format.*;
 import java.util.*;
-import static app.pulseclock.android.Signal.*;
+import static app.zerohour.android.Signal.*;
 
 public class Main extends Activity {
  static final int INK=0xff090c0d, PANEL=0xff141919, ORANGE=0xffff702e, RED=0xffff4141, MINT=0xff78ffce, WHITE=0xffffefcf, MUTED=0xffa2aaa1;
@@ -52,7 +52,7 @@ public class Main extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
   LinearLayout header=column();header.setPadding(dp(18),dp(8),dp(18),0);
   LinearLayout head=row();
-  TextView name=label("ZERO HOUR /",21,ORANGE);
+  TextView name=label("ZEROHOUR /",21,ORANGE);
   name.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(21),1,0);
   name.setHorizontallyScrolling(false);name.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
   flex(head,name);

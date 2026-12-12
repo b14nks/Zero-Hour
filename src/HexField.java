@@ -1,10 +1,10 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.content.*;
 import android.graphics.*;
 import android.os.SystemClock;
 import android.widget.LinearLayout;
-import static app.pulseclock.android.Main.*;
+import static app.zerohour.android.Main.*;
 
 final class HexField extends LinearLayout {
  final Paint brush=new Paint(1);

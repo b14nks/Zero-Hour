@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 final class LapStats {
  final long[] values;

@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.app.Dialog;
 import android.database.Cursor;
@@ -11,7 +11,7 @@ import android.os.Build;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
-import static app.pulseclock.android.Main.*;
+import static app.zerohour.android.Main.*;
 
 final class ToneDialog extends Dialog {
  final AlarmEditor owner;

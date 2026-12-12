@@ -27,20 +27,20 @@ def save(name,data):
     (root/name).write_text(json.dumps(data),encoding='utf8')
 def prepare(url):
     (root/'icons').mkdir(parents=True,exist_ok=True)
-    (root/'icons/pulse.png').write_bytes(icon())
-    apk='app.pulseclock.android_7.apk'
+    (root/'icons/zerohour.png').write_bytes(icon())
+    apk='app.zerohour.android_8.apk'
     shutil.copyfile('ZeroHour.apk',root/apk)
     stamp=int(time.time()*1000)
-    details=dict(name={'en-US':'Zero Hour'},description={'en-US':'Local clock, one-time and recurring alarms, stopwatch with laps and countdown timer.'},icon={'en-US':info('icons/pulse.png')})
+    details=dict(name={'en-US':'ZeroHour'},description={'en-US':'Local clock, one-time and recurring alarms, stopwatch with laps and countdown timer.'},icon={'en-US':info('icons/zerohour.png')})
     repo=dict(**details,address=url,timestamp=stamp)
     signer=fingerprint('release')
     meta=dict(**details,summary={'en-US':'Offline clock with four modes'},added=stamp,lastUpdated=stamp,preferredSigner=signer)
     perms=[dict(name='android.permission.'+s) for s in ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','RECEIVE_BOOT_COMPLETED','VIBRATE','USE_FULL_SCREEN_INTENT']]
     perms[1]['maxSdkVersion']=32
-    manifest=dict(versionName='2.0',versionCode=7,usesSdk=dict(minSdkVersion=26,targetSdkVersion=35),signer=dict(sha256=[signer]),usesPermission=perms)
+    manifest=dict(versionName='2.1',versionCode=8,usesSdk=dict(minSdkVersion=26,targetSdkVersion=35),signer=dict(sha256=[signer]),usesPermission=perms)
     version=dict(added=stamp,file=info(apk),manifest=manifest)
     package=dict(metadata=meta,versions={info(apk)['sha256']:version})
-    save('index-v2.json',dict(repo=repo,packages={'app.pulseclock.android':package}))
+    save('index-v2.json',dict(repo=repo,packages={'app.zerohour.android':package}))
     save('entry.json',dict(timestamp=stamp,version=30000,index=dict(**info('index-v2.json'),numPackages=1),diffs={}))
     jar=root/'entry.jar'
     with zipfile.ZipFile(jar,'w') as z:z.write(root/'entry.json','entry.json')
@@ -49,10 +49,10 @@ def prepare(url):
     run(jdk/'jarsigner.exe','-verify',jar)
     link=url+'?fingerprint='+fingerprint('repository').upper()
     qrcode.make(link,image_factory=SvgPathImage).save('ZeroHour-QR.svg')
-    P('Install.html').write_text(f"""<!doctype html><meta charset=utf-8><title>Install Zero Hour</title>
+    P('Install.html').write_text(f"""<!doctype html><meta charset=utf-8><title>Install ZeroHour</title>
     <body style="background:#090c0d;color:#ffefcf;text-align:center;font:16px monospace;padding:5vh">
-    <h1 style="color:#ff702e">ZERO HOUR</h1>
-    <p>In F-Droid, open Repositories and scan this code to add Zero Hour.</p>
+    <h1 style="color:#ff702e">ZEROHOUR</h1>
+    <p>In F-Droid, open Repositories and scan this code to add ZeroHour.</p>
     <img src="ZeroHour-QR.svg" width="330" style="background:white">
     <p>Keep the server window open until installation finishes.</p>
     <p style="color:#78ffce;overflow-wrap:anywhere">{link}</p>""",encoding='utf8')
@@ -63,7 +63,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):self.serve(True)
     def serve(self,body):
         path=self.path.split('?')[0]
-        files=['entry.jar','entry.json','index-v2.json','icons/pulse.png','app.pulseclock.android_7.apk']
+        files=['entry.jar','entry.json','index-v2.json','icons/zerohour.png','app.zerohour.android_8.apk']
         if path not in ['/fdroid/repo/'+f for f in files]:
             self.send_error(404)
             return

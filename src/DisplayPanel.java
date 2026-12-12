@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.app.*;
 import android.content.*;
@@ -7,7 +7,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.widget.*;
-import static app.pulseclock.android.Main.*;
+import static app.zerohour.android.Main.*;
 
 final class DisplayPanel extends Dialog {
  static final String[] KEYS={"animate","reduce","scan","glow","jp","effects","hundredths"};

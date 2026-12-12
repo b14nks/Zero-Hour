@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import java.time.*;
 import java.util.StringJoiner;

@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 import android.app.*;
 import android.content.*;
 import android.media.*;
@@ -50,9 +50,9 @@ public class Signal extends BroadcastReceiver {
  static void alert(Context c,int id){
   channel(c);
   PendingIntent screen=PendingIntent.getActivity(c,id,screen(c,id),FLAGS);
-  Notification.Builder b=new Notification.Builder(c,AlarmTone.channel(c,id)).setSmallIcon(R.drawable.pulse)
+  Notification.Builder b=new Notification.Builder(c,AlarmTone.channel(c,id)).setSmallIcon(R.drawable.zerohour)
    .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
-   .setContentTitle(id==1?"Timer complete":"Zero Hour • Alarm")
+   .setContentTitle(id==1?"Timer complete":"ZeroHour • Alarm")
    .setContentText(id==1?"Time is up":String.format(Locale.US,"%02d:%02d",(id-10)/60,(id-10)%60))
    .setContentIntent(screen).setTimeoutAfter(300000)
    .addAction(0,"Dismiss",action(c,id,"dismiss"));

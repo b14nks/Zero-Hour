@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.app.Dialog;
 import android.content.*;
@@ -8,7 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
-import static app.pulseclock.android.Main.*;
+import static app.zerohour.android.Main.*;
 
 final class AlarmEditor {
  static final int PICK=17;

@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;

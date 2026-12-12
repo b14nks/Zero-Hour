@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.app.*;
 import android.os.*;
@@ -7,7 +7,7 @@ import android.widget.*;
 import android.graphics.Typeface;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
-import static app.pulseclock.android.Main.*;
+import static app.zerohour.android.Main.*;
 
 public final class Ring extends Activity {
  int id;

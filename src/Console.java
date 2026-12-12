@@ -1,4 +1,4 @@
-package app.pulseclock.android;
+package app.zerohour.android;
 
 import android.content.*;
 import android.graphics.*;
@@ -6,7 +6,7 @@ import android.view.*;
 import android.os.SystemClock;
 import java.time.*;
 import java.util.*;
-import static app.pulseclock.android.Main.*;
+import static app.zerohour.android.Main.*;
 
 final class Console extends View {
  static final int GRID=0xff283535,AMBER=0xffffb43b;

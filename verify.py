@@ -16,7 +16,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
     assert jar==(root/'entry.jar').read_bytes()
     with zipfile.ZipFile(io.BytesIO(jar)) as z:entry=json.loads(z.read('entry.json'))
     index=json.loads(checked(entry['index']))
-    package=index['packages']['app.pulseclock.android']
+    package=index['packages']['app.zerohour.android']
     checked(package['metadata']['icon']['en-US'])
     version=next(iter(package['versions'].values()))
     assert checked(version['file'])==P('ZeroHour.apk').read_bytes()
