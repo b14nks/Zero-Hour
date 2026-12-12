@@ -18,27 +18,62 @@ enum Landscape {
   return NONE;
  }
  static final class Banner extends View {
-  final Bitmap art;
+  final Artist artist;
+  final Landscape scene;
+  final boolean dynamic, live;
   final Rect dest=new Rect();
+  int lastMinute=-2,lastFrame=-1;
   Banner(Context c,Landscape scene,Palette theme){
+   this(c,scene,theme,Signal.prefs(c).getBoolean("dynamic",true),true);
+  }
+  Banner(Context c,Landscape scene,Palette theme,boolean dynamic,boolean live){
    super(c);
-   art=new Artist(theme).render(scene);
+   this.scene=scene;this.dynamic=dynamic;this.live=live;
+   artist=new Artist(theme);
    setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
   }
+  final Runnable refresh=this::invalidate;
+  @Override protected void onDetachedFromWindow(){
+   removeCallbacks(refresh);
+   super.onDetachedFromWindow();
+  }
   @Override protected void onDraw(Canvas c){
+   int minute=-1,frame=0;
+   if(dynamic){
+    removeCallbacks(refresh);
+    int seconds=java.time.LocalTime.now().toSecondOfDay();
+    minute=seconds/60;
+    boolean move=live&&Console.motion(Signal.prefs(getContext()));
+    if(move)frame=seconds;
+    if(live&&isShown()&&getWindowVisibility()==VISIBLE)
+     postDelayed(refresh,move?1000:(60-seconds%60)*1000L);
+   }
+   if(minute!=lastMinute||frame!=lastFrame){
+    artist.render(scene,minute,frame);
+    lastMinute=minute;lastFrame=frame;
+   }
    dest.set(0,0,getWidth(),getHeight());
-   c.drawBitmap(art,null,dest,null);
+   c.drawBitmap(artist.bitmap,null,dest,null);
   }
  }
 
- // Fixed pixel grid and seed keep the scene still between clock ticks.
  static final class Artist {
   final Bitmap bitmap=Bitmap.createBitmap(240,60,Bitmap.Config.ARGB_8888);
   final Canvas c=new Canvas(bitmap);
   final Paint p=new Paint();
   final Random random=new Random(731);
-  final int sky,far,mid,near,sun,glint;
+  final Palette theme;
+  final int[] bands=new int[60];
+  int sky,far,mid,near,sun,glint;
+  boolean night;
+  int orb,step;
   Artist(Palette t){
+   theme=t;
+   reset();
+  }
+  void reset(){
+   Palette t=theme;
+   night=false;orb=157;step=0;
    sky=t.bg;far=t.line;mid=t.muted;near=t.fg;sun=t.accent;glint=t.secondary;
   }
   void box(int x,int y,int w,int h,int color){
@@ -88,18 +123,78 @@ enum Landscape {
    for(int j=0;j<w;j+=4)box(x+j,y-2,2,2,color);
    for(int j=0;j<8;j++)box(x+w/2-j,y-11+j,1+j*2,1,color);
    box(x+w/2,y-18,1,9,color);box(x+w/2+1,y-18,6,3,sun);
-   for(int i=0;i<2;i++)box(x+3+i*(w-7),y+5,2,4,sky);
+   for(int i=0;i<2;i++)box(x+3+i*(w-7),y+5,2,4,night?sun:sky);
   }
-  Bitmap render(Landscape scene){
-   c.drawColor(sky);
+  int mix(int a,int b,double f){
+   return Color.rgb((int)Math.round(Color.red(a)*(1-f)+Color.red(b)*f),
+     (int)Math.round(Color.green(a)*(1-f)+Color.green(b)*f),
+     (int)Math.round(Color.blue(a)*(1-f)+Color.blue(b)*f));
+  }
+  // Two twelve-hour arcs in local civil time. No location or sunrise data needed.
+  void skyAt(Landscape scene,int minute,int frame){
+   double elevation=-Math.cos(minute*Math.PI/720);
+   double light=Math.max(0,Math.min(1,.5+elevation*1.8));
+   double twilight=Math.max(0,1-Math.abs(elevation)*2.6);
+   night=minute<360||minute>=1080;
+   double arc=((minute+360)%720)/720.0;
+   orb=24+(int)Math.round(192*arc);
+   int height=10+(int)Math.round(28*(1-Math.abs(elevation)));
+   int dark=theme.light()?near:sky,bright=theme.light()?sky:near;
+   int ink=mix(dark,Color.BLACK,.35);
+   int top=mix(ink,mix(bright,glint,.35),light);
+   int horizon=mix(mix(ink,glint,.55),bright,light);
+   horizon=mix(horizon,sun,twilight*.92);
+   near=ink;mid=mix(ink,glint,.20+.23*light);
+   far=mix(mid,horizon,.52);
+   sky=top;
+   for(int y=0;y<60;y++){
+    bands[y]=mix(top,horizon,Math.min(1,(y/4)*.125));
+    box(0,y,240,1,bands[y]);
+   }
+   if(light<1){
+    for(int i=0;i<64;i++){
+     int x=random.nextInt(240),y=random.nextInt(34);
+     double pulse=(frame+i*13)%9==0?1:i%3==0?.82:.45;
+     int color=mix(bands[y],bright,pulse*(1-light));
+     box(x,y,1,1,color);
+     if(i%12==0){box(x-1,y,3,1,color);box(x,y-1,1,3,color);}
+    }
+   }
+   if(light>0&&scene!=LUNAR&&scene!=SYNTH){
+    for(int i=0;i<4;i++){
+     int x=(frame/(2+i%2)+i*73)%290-45,y=4+i*5;
+     int cloud=mix(bands[y],bright,.58*light);
+     box(x,y,27,2,cloud);box(x+8,y-2,12,2,cloud);box(x+30,y+1,6,1,cloud);
+    }
+   }
+   sun=night?mix(bright,Color.WHITE,.65):mix(sun,theme.warning,.25);
+   int r=scene==SYNTH?16:night?9:11;
+   int cy=height+(scene==SYNTH?7:1);
+   disk(orb,cy,r,sun);
+   if(night){
+    for(int i=-r;i<=r;i++){
+     int a=(int)Math.sqrt(r*r-i*i);
+     box(orb+5-a,cy-3+i,2*a+1,1,bands[Math.max(0,cy-3+i)]);
+    }
+   }else if(scene==SYNTH){
+    for(int y=cy-4;y<=cy+r&&y<36;y+=4)box(orb-r,y,2*r+1,2,bands[y]);
+   }
+   random.setSeed(731); // Keep terrain identical when stars appear.
+  }
+  Bitmap render(Landscape scene){return render(scene,-1,0);}
+  Bitmap render(Landscape scene,int minute,int frame){
+   reset();random.setSeed(731);
+   boolean dynamic=minute>=0&&scene!=NONE;
+   if(dynamic){step=frame%37;skyAt(scene,minute,frame);}
+   else c.drawColor(sky);
    switch(scene){
     case MOUNTAINS:
-     disk(174,24,19,sun);birds(38,14);
+     if(!dynamic){disk(174,24,19,sun);birds(38,14);}
      ridge(30,2,far);ridge(39,5,mid);ridge(53,8,near);
      for(int x=0;x<55;x+=6)pine(x,60,15+random.nextInt(20),near);
      break;
     case CITY:
-     disk(68,25,20,sun);
+     if(!dynamic){disk(68,25,20,sun);}
      for(int depth=0;depth<3;depth++){
       int color=depth==0?far:depth==1?mid:near;
       for(int x=-4;x<240;){
@@ -107,7 +202,7 @@ enum Landscape {
        box(x,y,w,60,color);box(x+2,y-2,w/2,2,color);
        if(x%3==0)box(x+w/2,y-8,1,8,color);
        for(int a=x+2;a<x+w-1;a+=3)for(int b=y+3;b<60;b+=4)
-        if(random.nextInt(4)==0)box(a,b,1,2,depth==2?sky:glint);
+        if(random.nextInt(4)==0)box(a,b,1,2,night?((frame/6+a*b)%17==0?mid:sun):depth==2?sky:glint);
        x+=w+1;
       }
      }
@@ -115,7 +210,7 @@ enum Landscape {
      box(156,16,14,3,near);box(162,1,2,2,sun);
      break;
     case FOREST:
-     disk(121,16,11,sun);ridge(34,4,far);
+     if(!dynamic){disk(121,16,11,sun);}ridge(34,4,far);
      for(int i=0;i<3;i++){
       for(int x=-2;x<248;x+=4+i*3){
        int height=(int)(Math.abs(x-120)*.21)+random.nextInt(14)+15-i*5;
@@ -125,19 +220,19 @@ enum Landscape {
      box(0,56,240,4,near);pine(33,60,56,near);pine(210,60,49,near);
      break;
     case WAVES:
-     disk(157,26,16,sun);birds(50,12);box(0,28,240,32,far);
+     if(!dynamic){disk(157,26,16,sun);birds(50,12);}box(0,28,240,32,far);
      for(int i=0;i<5;i++)for(int x=0;x<240;x++){
       int y=30+i*7+(int)((1+i*.7)*Math.sin(x*.16-i)+Math.cos(x*.28));
       box(x,y,1,5,i%2==0?mid:near);
-      if(Math.abs(x-157)<random.nextInt(17)+i)box(x,y,1,2,sun);
-      if((x+13*i)%37<6)box(x,y,1,1,sky);
+      if(Math.abs(x-orb)<random.nextInt(17)+i)box(x,y,1,2,sun);
+      if((x+13*i+step)%37<6)box(x,y,1,1,sky);
      }
      box(62,13,1,20,near);
      for(int i=1;i<16;i++)box(61-i/2,13+i,i/2,1,near);
      for(int i=0;i<4;i++)box(51+i,31+i,23-2*i,1,near);
      break;
     case DUNES:
-     disk(65,23,18,sun);
+     if(!dynamic){disk(65,23,18,sun);}
      for(int j=0;j<3;j++)for(int x=0;x<240;x++){
       int y=31+j*11+(int)(9*Math.sin(x*.035+j*2)+3*Math.sin(x*.07+j));
       box(x,y,1,40,j==0?far:j==1?mid:near);
@@ -150,7 +245,7 @@ enum Landscape {
      }
      break;
     case TORII:
-     disk(131,22,18,sun);ridge(36,3,far);ridge(47,1,mid);
+     if(!dynamic){disk(131,22,18,sun);}ridge(36,3,far);ridge(47,1,mid);
      box(0,47,240,13,far);
      for(int i=0;i<100;i++)box(random.nextInt(240),47+random.nextInt(13),random.nextInt(9)+1,1,mid);
      for(int j=0;j<4;j++){
@@ -162,7 +257,7 @@ enum Landscape {
      pine(16,60,51,near);pine(30,60,37,near);pine(219,60,44,near);
      break;
     case LUNAR:
-     stars();disk(170,18,14,sun);disk(164,14,11,sky);
+     if(!dynamic){stars();disk(170,18,14,sun);disk(164,14,11,sky);}
      ridge(46,1,far);
      for(int x=0;x<240;x++)box(x,34+(x-95)*(x-95)/1100,1,60,mid);
      for(int i=0;i<25;i++){
@@ -172,8 +267,8 @@ enum Landscape {
      box(83,17,1,22,near);box(84,17,12,7,glint);box(87,19,7,1,sky);
      break;
     case SYNTH:
-     stars();disk(120,25,22,sun);
-     for(int y=15;y<42;y+=4)box(96,y,48,y<23?1:2,sky);
+     if(!dynamic){stars();disk(120,25,22,sun);
+     for(int y=15;y<42;y+=4)box(96,y,48,y<23?1:2,sky);}
      box(0,36,240,24,sky);
      for(int i=-12;i<=12;i++)line(120+i*6,36,120+i*28,59,mid);
      for(int y:new int[]{36,38,41,46,54})box(0,y,240,1,glint);
@@ -183,7 +278,7 @@ enum Landscape {
      }
      break;
     case CASTLE:
-     stars();disk(63,18,13,sun);ridge(34,1,far);ridge(49,5,mid);
+     if(!dynamic){stars();disk(63,18,13,sun);}ridge(34,1,far);ridge(49,5,mid);
      tower(130,19,17,mid);tower(107,28,14,near);tower(155,26,14,near);
      box(118,34,40,23,near);
      for(int x=119;x<155;x+=5)box(x,31,3,4,near);

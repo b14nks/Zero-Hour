@@ -16,6 +16,7 @@ final class DisplayPanel extends Dialog {
  final Main host;
  Palette chosen;
  Landscape scene;
+ final Switch dynamic;
  Dialog gallery;
  final LinearLayout preview;
  final TextView themeButton,sceneButton;
@@ -24,7 +25,7 @@ final class DisplayPanel extends Dialog {
   themeButton.setText("Theme   /   "+chosen.label+"   ›");
   sceneButton.setText("Landscape   /   "+scene.label+"   ›");
   preview.removeAllViews();preview.setBackgroundColor(chosen.bg);
-  if(scene!=Landscape.NONE)host.fill(preview,new Landscape.Banner(host,scene,chosen),52);
+  if(scene!=Landscape.NONE)host.fill(preview,new Landscape.Banner(host,scene,chosen,dynamic.isChecked(),true),52);
   host.fill(preview,new Sample(host,chosen),48);
   preview.setContentDescription(chosen.label+", "+scene.label);
  }
@@ -61,7 +62,7 @@ final class DisplayPanel extends Dialog {
     h.flex(row,new Sample(h,t));
     row.addView(new android.view.View(h),h.dp(8),h.dp(32));
     row.getChildAt(2).setBackgroundColor(t.accent);
-   }else if(l!=Landscape.NONE)h.flex(row,new Landscape.Banner(h,l,t));
+   }else if(l!=Landscape.NONE)h.flex(row,new Landscape.Banner(h,l,t,dynamic.isChecked(),false));
    row.setSelected(selected);row.setFocusable(true);row.setContentDescription(name);
    row.setOnClickListener(v->{chosen=t;scene=l;refreshPreview();gallery.dismiss();});
    h.fill(list,row,themes?60:56);
@@ -86,10 +87,16 @@ final class DisplayPanel extends Dialog {
   preview=h.column();
   themeButton=h.button("",false,()->choose(true));
   sceneButton=h.button("",false,()->choose(false));
+  dynamic=new Switch(h);
+  dynamic.setText("Dynamic landscape");
+  dynamic.setTypeface(Typeface.MONOSPACE);dynamic.setTextColor(colors.fg);
+  dynamic.setChecked(h.p.getBoolean("dynamic",true));
+  dynamic.setOnCheckedChangeListener((button,on)->refreshPreview());
   refreshPreview();
   h.fill(items,preview,104);
   h.fill(items,themeButton,50);
   h.fill(items,sceneButton,50);
+  h.fill(items,dynamic,52);
   h.fill(items,h.label("CLOCK FACE",15,colors.secondary),34);
   RadioGroup group=new RadioGroup(getContext());
   for(int i=0;i<FACES.length;i++){
@@ -115,7 +122,7 @@ final class DisplayPanel extends Dialog {
   h.flex(bar,h.button("APPLY",true,()->{
    SharedPreferences.Editor e=h.p.edit().putInt("face",group.getCheckedRadioButtonId()-100);
    for(int i=0;i<KEYS.length;i++)e.putBoolean(KEYS[i],toggles[i].isChecked());
-   e.putString("landscape",scene.name());
+   e.putString("landscape",scene.name()).putBoolean("dynamic",dynamic.isChecked());
    e.putString("theme",chosen.name()).apply();dismiss();
    if(chosen==colors){h.show();return;}
    ClockWidget.refresh(h);AlarmWidget.refresh(h);

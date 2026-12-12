@@ -34,6 +34,10 @@ Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap *
 
 **Landscapes** include Mountain sunset, City skyline, Pine forest, Ocean waves, Desert dunes, Japanese torii gate, Lunar surface, Synthwave grid and Pixel-art castle. None is the default.
 
+Choose a landscape and leave **Dynamic landscape** on to follow local time. The sun rises around 6 AM and sets around 6 PM on a fixed daily cycle. Clouds drift by day and stars twinkle at night. **Reduce motion** stops these effects while the sky still follows the clock. Turn **Dynamic landscape** off for the original still scene.
+
+![Nine landscapes at dawn, noon, dusk and midnight from left to right](previews/cycle.png)
+
 | EVA-UI (default) | Nothing | Paper |
 | --- | --- | --- |
 | ![EVA-UI](Preview0.png) | ![Nothing](Nothing.png) | ![Paper](Paper.png) |
