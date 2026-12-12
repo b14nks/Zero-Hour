@@ -102,7 +102,7 @@ public class Main extends Activity {
   if(key!=null&&(key.startsWith("due")||key.equals("dismissEvent"))&&tab==1)handler.post(this::show);
  };
  protected void onResume(){super.onResume();p.registerOnSharedPreferenceChangeListener(change);show();handler.post(tick);}
- protected void onPause(){p.unregisterOnSharedPreferenceChangeListener(change);handler.removeCallbacks(tick);if(editor!=null&&editor.sounds!=null)editor.sounds.stopPreview();super.onPause();}
+ protected void onPause(){if(settings!=null&&settings.sunPanel!=null)settings.sunPanel.stop();p.unregisterOnSharedPreferenceChangeListener(change);handler.removeCallbacks(tick);if(editor!=null&&editor.sounds!=null)editor.sounds.stopPreview();super.onPause();}
  boolean ready(){
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED){
    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);return false;
@@ -117,6 +117,13 @@ public class Main extends Activity {
  }
  public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
   super.onRequestPermissionsResult(code,permissions,results);
+  if(code==SunPanel.REQUEST){
+   if(settings!=null&&settings.sunPanel!=null&&settings.sunPanel.isShowing()){
+    if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED)settings.sunPanel.locate();
+    else settings.sunPanel.failed("Permission denied. Enter coordinates.");
+   }
+   return;
+  }
   Toast.makeText(this,results.length>0&&results[0]==0?"Alerts enabled. Tap again to schedule.":"Enable notifications in Settings for alarms and timers.",Toast.LENGTH_LONG).show();
  }
  void show(){

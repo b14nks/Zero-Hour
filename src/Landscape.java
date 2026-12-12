@@ -17,17 +17,24 @@ enum Landscape {
   for(Landscape scene:values())if(scene.name().equals(id))return scene;
   return NONE;
  }
+ static Solar savedSun(Context c){
+  android.content.SharedPreferences p=Signal.prefs(c);
+  return p.contains("sunLat")&&p.contains("sunLon")?new Solar(p.getFloat("sunLat",0),p.getFloat("sunLon",0)):null;
+ }
  static final class Banner extends View {
   final Artist artist;
+  final Solar sun;
+  long lastEpoch=Long.MIN_VALUE;
+  int phase;
   final Landscape scene;
   final boolean dynamic, live;
   final Rect dest=new Rect();
   int lastMinute=-2,lastFrame=-1;
   Banner(Context c,Landscape scene,Palette theme){
-   this(c,scene,theme,Signal.prefs(c).getBoolean("dynamic",true),true);
+   this(c,scene,theme,Signal.prefs(c).getBoolean("dynamic",true),true,savedSun(c));
   }
-  Banner(Context c,Landscape scene,Palette theme,boolean dynamic,boolean live){
-   super(c);
+  Banner(Context c,Landscape scene,Palette theme,boolean dynamic,boolean live,Solar point){
+   super(c);sun=point;
    this.scene=scene;this.dynamic=dynamic;this.live=live;
    artist=new Artist(theme);
    setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -43,6 +50,11 @@ enum Landscape {
     removeCallbacks(refresh);
     int seconds=java.time.LocalTime.now().toSecondOfDay();
     minute=seconds/60;
+    if(sun!=null){
+     long epoch=System.currentTimeMillis()/60000L;
+     if(epoch!=lastEpoch){phase=sun.phase(epoch);lastEpoch=epoch;}
+     minute=phase;
+    }
     boolean move=live&&Console.motion(Signal.prefs(getContext()));
     if(move)frame=seconds;
     if(live&&isShown()&&getWindowVisibility()==VISIBLE)
@@ -130,7 +142,7 @@ enum Landscape {
      (int)Math.round(Color.green(a)*(1-f)+Color.green(b)*f),
      (int)Math.round(Color.blue(a)*(1-f)+Color.blue(b)*f));
   }
-  // Two twelve-hour arcs in local civil time. No location or sunrise data needed.
+  // Normalized phase. Sunrise is 360 and sunset is 1080.
   void skyAt(Landscape scene,int minute,int frame){
    double elevation=-Math.cos(minute*Math.PI/720);
    double light=Math.max(0,Math.min(1,.5+elevation*1.8));

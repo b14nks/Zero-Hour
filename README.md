@@ -22,7 +22,7 @@ For a manual install, [download ZeroHour.apk](https://github.com/b14nks/Zero-Hou
 
 ## Themes
 
-Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap **Apply** to save both choices or **Cancel** to keep your current settings. Themes update all four tabs, dialogs, alerts and both widgets. Landscapes appear below the date on the Clock tab. They are drawn locally and require no location or network access.
+Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap **Apply** to save both choices or **Cancel** to keep your current settings. Themes update all four tabs, dialogs, alerts and both widgets. Landscapes appear below the date on the Clock tab. They are drawn locally. Location permission is optional.
 
 [Browse the theme and landscape gallery](previews/README.md)
 
@@ -34,7 +34,7 @@ Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap *
 
 **Landscapes** include Mountain sunset, City skyline, Pine forest, Ocean waves, Desert dunes, Japanese torii gate, Lunar surface, Synthwave grid and Pixel-art castle. None is the default.
 
-Choose a landscape and leave **Dynamic landscape** on to follow local time. The sun rises around 6 AM and sets around 6 PM on a fixed daily cycle. Clouds drift by day and stars twinkle at night. **Reduce motion** stops these effects while the sky still follows the clock. Turn **Dynamic landscape** off for the original still scene.
+Choose a landscape and leave **Dynamic landscape** on to follow local time. Open **Sunrise / sunset** and choose **Use approximate location** or enter latitude and longitude manually. Tap **Set**, then **Apply**. ZeroHour stores coordinates rounded to two decimals locally and calculates sunrise and sunset offline as the seasons change. It never tracks you in the background. Update the location after travel. **Reset to fixed hours** followed by **Apply** clears your coordinates and restores the default 6 AM to 6 PM cycle. Clouds drift by day and stars twinkle at night. **Reduce motion** stops these effects while the sky still follows the clock. Turn **Dynamic landscape** off for the original still scene.
 
 ![Nine landscapes at dawn, noon, dusk and midnight from left to right](previews/cycle.png)
 

@@ -17,15 +17,20 @@ final class DisplayPanel extends Dialog {
  Palette chosen;
  Landscape scene;
  final Switch dynamic;
+ Solar sun;
+ SunPanel sunPanel;
+ final TextView sunButton;
  Dialog gallery;
  final LinearLayout preview;
  final TextView themeButton,sceneButton;
 
  void refreshPreview(){
+  sunButton.setText(sun==null?"Sunrise / sunset   •   Set location  ›":"Sunrise / sunset   •   Local  ›");
+  sunButton.setVisibility(dynamic.isChecked()?0:8);
   themeButton.setText("Theme   /   "+chosen.label+"   ›");
   sceneButton.setText("Landscape   /   "+scene.label+"   ›");
   preview.removeAllViews();preview.setBackgroundColor(chosen.bg);
-  if(scene!=Landscape.NONE)host.fill(preview,new Landscape.Banner(host,scene,chosen,dynamic.isChecked(),true),52);
+  if(scene!=Landscape.NONE)host.fill(preview,new Landscape.Banner(host,scene,chosen,dynamic.isChecked(),true,sun),52);
   host.fill(preview,new Sample(host,chosen),48);
   preview.setContentDescription(chosen.label+", "+scene.label);
  }
@@ -62,7 +67,7 @@ final class DisplayPanel extends Dialog {
     h.flex(row,new Sample(h,t));
     row.addView(new android.view.View(h),h.dp(8),h.dp(32));
     row.getChildAt(2).setBackgroundColor(t.accent);
-   }else if(l!=Landscape.NONE)h.flex(row,new Landscape.Banner(h,l,t,dynamic.isChecked(),false));
+   }else if(l!=Landscape.NONE)h.flex(row,new Landscape.Banner(h,l,t,dynamic.isChecked(),false,sun));
    row.setSelected(selected);row.setFocusable(true);row.setContentDescription(name);
    row.setOnClickListener(v->{chosen=t;scene=l;refreshPreview();gallery.dismiss();});
    h.fill(list,row,themes?60:56);
@@ -74,7 +79,7 @@ final class DisplayPanel extends Dialog {
   int selected=themes?chosen.ordinal():scene.ordinal();
   sc.post(()->sc.scrollTo(0,Math.max(0,list.getChildAt(2*selected).getTop()-h.dp(70))));
  }
- @Override protected void onStop(){if(gallery!=null)gallery.dismiss();super.onStop();}
+ @Override protected void onStop(){if(gallery!=null)gallery.dismiss();if(sunPanel!=null)sunPanel.dismiss();super.onStop();}
 
  DisplayPanel(Main h){
   super(h,h.colors.dialog);colors=h.colors;
@@ -87,6 +92,8 @@ final class DisplayPanel extends Dialog {
   preview=h.column();
   themeButton=h.button("",false,()->choose(true));
   sceneButton=h.button("",false,()->choose(false));
+  sun=Landscape.savedSun(h);
+  sunButton=h.button("",false,()->sunPanel=new SunPanel(this));
   dynamic=new Switch(h);
   dynamic.setText("Dynamic landscape");
   dynamic.setTypeface(Typeface.MONOSPACE);dynamic.setTextColor(colors.fg);
@@ -97,6 +104,7 @@ final class DisplayPanel extends Dialog {
   h.fill(items,themeButton,50);
   h.fill(items,sceneButton,50);
   h.fill(items,dynamic,52);
+  h.fill(items,sunButton,50);
   h.fill(items,h.label("CLOCK FACE",15,colors.secondary),34);
   RadioGroup group=new RadioGroup(getContext());
   for(int i=0;i<FACES.length;i++){
@@ -122,6 +130,8 @@ final class DisplayPanel extends Dialog {
   h.flex(bar,h.button("APPLY",true,()->{
    SharedPreferences.Editor e=h.p.edit().putInt("face",group.getCheckedRadioButtonId()-100);
    for(int i=0;i<KEYS.length;i++)e.putBoolean(KEYS[i],toggles[i].isChecked());
+   if(sun==null)e.remove("sunLat").remove("sunLon");
+   else e.putFloat("sunLat",(float)sun.lat).putFloat("sunLon",(float)sun.lon);
    e.putString("landscape",scene.name()).putBoolean("dynamic",dynamic.isChecked());
    e.putString("theme",chosen.name()).apply();dismiss();
    if(chosen==colors){h.show();return;}
