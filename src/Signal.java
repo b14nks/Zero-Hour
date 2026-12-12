@@ -40,7 +40,7 @@ public class Signal extends BroadcastReceiver {
  static Set<String> alarms(Context c){return new TreeSet<>(prefs(c).getStringSet("alarms",Collections.emptySet()));}
  static void alert(Context c,int id){
   channel(c);
-  Notification.Builder b=new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.pulse)
+  Notification.Builder b=new Notification.Builder(c,AlarmTone.channel(c,id)).setSmallIcon(R.drawable.pulse)
    .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
    .setContentTitle(id==1?"Timer complete":"Zero Hour • Alarm")
    .setContentText(id==1?"Time is up":String.format(Locale.US,"%02d:%02d",(id-10)/60,(id-10)%60))
@@ -49,7 +49,13 @@ public class Signal extends BroadcastReceiver {
   if(id!=1)b.addAction(0,"Snooze 5 min",action(c,id,"snooze"));
   Notification n=b.build();
   n.flags|=Notification.FLAG_INSISTENT;
-  notes(c).notify(id,n);
+  try{notes(c).notify(id,n);}
+  catch(SecurityException unavailable){
+   if(CHANNEL.equals(n.getChannelId()))throw unavailable;
+   Notification fallback=b.setChannelId(CHANNEL).build();
+   fallback.flags|=Notification.FLAG_INSISTENT;
+   notes(c).notify(id,fallback);
+  }
  }
  public void onReceive(Context c,Intent i){
   String op=i.getAction();

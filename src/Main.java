@@ -51,6 +51,7 @@ public class Main extends Activity {
   LinearLayout header=column();header.setPadding(dp(18),dp(8),dp(18),0);
   LinearLayout head=row();
   TextView name=label("ZERO HOUR /",21,ORANGE);
+  name.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(21),1,0);
   name.setHorizontallyScrolling(false);name.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
   flex(head,name);
   indicator=new TextView(this);
@@ -63,14 +64,24 @@ public class Main extends Activity {
   int reserve=(int)Math.ceil(indicator.getPaint().measureText("00"))+dp(12);
   head.addView(indicator,reserve,dp(43));
   head.addView(new Mark(this,4,ORANGE),dp(width()<360?32:56),dp(20));
-  mode=label("",14,ORANGE);mode.setGravity(21);mode.setHorizontallyScrolling(false);flex(head,mode);
+  mode=label("",14,ORANGE);mode.setGravity(21);
+  mode.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(16),1,0);
+  mode.setHorizontallyScrolling(false);flex(head,mode);
   fill(header,head,43);View line=new View(this);line.setBackgroundColor(ORANGE);fill(header,line,2);
   fill(root,header,53);
   body=column();body.setPadding(dp(18),0,dp(18),dp(12));
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
   flex(root,scroll);nav=row();fill(root,nav,70);setContentView(root);show();
+  if(state!=null&&state.containsKey("minute"))
+   editor=new AlarmEditor(this,state.getInt("minute"),state.getBoolean("first"),state);
  }
- protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);}
+ protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);if(editor!=null)editor.store(b);}
+ protected void onDestroy(){if(editor!=null)editor.dialog.dismiss();super.onDestroy();}
+ protected void onActivityResult(int request,int result,Intent data){
+  super.onActivityResult(request,result,data);
+  if(request==AlarmEditor.PICK&&result==RESULT_OK&&data!=null&&editor!=null&&!editor.choosingTime)
+   editor.result(data);
+ }
  protected void onResume(){super.onResume();show();handler.post(tick);}
  protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
  boolean ready(){
@@ -174,27 +185,13 @@ public class Main extends Activity {
   new AlertDialog.Builder(this).setTitle("Timer duration").setView(l).setNegativeButton("Cancel",null)
    .setPositiveButton("Set",(dialog,w)->{l.clearFocus();duration(1000L*(fields[0].getValue()*3600+fields[1].getValue()*60+fields[2].getValue()));}).show();
  }
- void repeatDialog(int minute){
-  int id=minute+10;
-  boolean[] checked=new boolean[7];
-  for(int i=0;i<7;i++)checked[i]=(days(this,id)&(1<<i))!=0;
-  String time=LocalTime.of(minute/60,minute%60).toString();
-  new AlertDialog.Builder(this).setTitle(time+"  /  Repeat weekly")
-   .setMultiChoiceItems(Repeat.DAYS,checked,(dialog,i,on)->checked[i]=on)
-   .setNeutralButton("Once",(dialog,w)->saveAlarm(minute,0))
-   .setNegativeButton("Cancel",null)
-   .setPositiveButton("Save",(dialog,w)->{
-    int mask=0;
-    for(int i=0;i<7;i++)if(checked[i])mask|=1<<i;
-    saveAlarm(minute,mask);
-   }).show();
- }
- void saveAlarm(int minute,int mask){
-  if(!ready())return;
+ AlarmEditor editor;
+ void repeatDialog(int minute){editor=new AlarmEditor(this,minute,false,null);}
+ void saveAlarm(int minute,int mask,String tone){
   int id=minute+10;
   Set<String> keys=alarms(this);
   keys.add(String.format(Locale.US,"%04d",minute));
-  p.edit().putStringSet("alarms",keys).putInt("days"+id,mask).apply();
+  p.edit().putStringSet("alarms",keys).putInt("days"+id,mask).putString(AlarmTone.key(minute),tone).apply();
   notes(this).cancel(id);
   arm(this,id,true);
   show();
@@ -216,7 +213,7 @@ public class Main extends Activity {
    String repeat=Repeat.label(days(this,id));
    fill(edit,time,48);
    fill(edit,label(repeat,13,due>0?MINT:MUTED),20);
-   edit.setContentDescription("Edit repeat days for "+time.getText()+", "+repeat);
+   edit.setContentDescription("Edit sound and repeat days for "+time.getText()+", "+repeat);
    edit.setFocusable(true);
    edit.setOnClickListener(v->{if(ready())repeatDialog(minute);});
    flex(r,edit);
@@ -226,18 +223,16 @@ public class Main extends Activity {
    }),dp(106),dp(48));
    r.addView(button("×",false,()->{
     arm(this,id,false);notes(this).cancel(id);keys.remove(key);
-    p.edit().remove("days"+id).putStringSet("alarms",keys).apply();show();
+    p.edit().remove("days"+id).remove(AlarmTone.key(minute)).putStringSet("alarms",keys).apply();show();
    }),dp(48),dp(48));r.getChildAt(2).setContentDescription("Delete "+time.getText());
    fill(list,r,88);
   }
   ScrollView sc=new ScrollView(this);sc.addView(list);sc.setMinimumHeight(dp(240));flex(body,sc);
-  if(!keys.isEmpty())fill(body,label("Tap a time to edit repeat days",13,MUTED),34);
+  if(!keys.isEmpty())fill(body,label("Tap a time for sound and repeat days",13,MUTED),34);
   fill(body,button("+  ADD ALARM",true,()->{
    if(!ready())return;
    LocalTime t=LocalTime.now().plusMinutes(1);
-   new TimePickerDialog(this,(picker,h,m)->{
-    repeatDialog(h*60+m);
-   },t.getHour(),t.getMinute(),true).show();
+   editor=new AlarmEditor(this,t.getHour()*60+t.getMinute(),true,null);
   }),54);
  }
  ZonedDateTime local(long t){return Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault());}

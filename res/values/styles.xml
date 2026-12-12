@@ -1,0 +1,9 @@
+<resources>
+ <style name="AlarmPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ff702e</item>
+  <item name="android:colorControlActivated">#ff702e</item>
+  <item name="android:windowBackground">#090c0d</item>
+  <item name="android:textColorPrimary">#ffefcf</item>
+  <item name="android:colorControlNormal">#a2aaa1</item>
+ </style>
+</resources>

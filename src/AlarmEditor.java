@@ -1,0 +1,122 @@
+package app.pulseclock.android;
+
+import android.app.Dialog;
+import android.content.*;
+import android.graphics.Typeface;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.*;
+import android.widget.*;
+import static app.pulseclock.android.Main.*;
+
+final class AlarmEditor {
+ static final int PICK=17;
+ final Main host;
+ final Dialog dialog;
+ final LinearLayout panel,content,actions;
+ final boolean choosingTime;
+ int minute,mask;
+ String sound;
+ TextView tone;
+ TimePicker picker;
+
+ AlarmEditor(Main h,int time,boolean first,Bundle state){
+  host=h;minute=time;choosingTime=first;
+  dialog=new Dialog(h,R.style.AlarmPanel);
+  panel=h.column();content=h.column();actions=h.row();
+  panel.setPadding(h.dp(16),h.dp(12),h.dp(16),h.dp(12));
+  panel.setBackgroundColor(INK);
+  TextView heading=h.label(first?"ALARM   /   SET TIME":"ALARM   /   "+format(time),22,ORANGE);
+  if(android.os.Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
+  h.fill(panel,heading,42);
+  View stripe=new View(h);stripe.setBackgroundColor(ORANGE);h.fill(panel,stripe,2);
+  ScrollView scroll=new ScrollView(h);scroll.addView(content);
+  panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
+  h.fill(panel,actions,52);
+  action("Cancel",false,dialog::cancel);
+  if(first)timePage();
+  else{
+   mask=state==null?Signal.days(h,time+10):state.getInt("mask");
+   sound=state==null?AlarmTone.stored(h,time):state.getString("tone");
+   repeatPage();
+  }
+  dialog.setContentView(panel);
+  dialog.setOnDismissListener(d->{if(h.editor==this)h.editor=null;});
+  dialog.show();
+  dialog.getWindow().setLayout(h.dp(Math.min(420,h.width()-16)),ViewGroup.LayoutParams.WRAP_CONTENT);
+ }
+ String format(int m){return java.time.LocalTime.of(m/60,m%60).toString();}
+ void action(String title,boolean hot,Runnable run){
+  Button b=new Button(dialog.getContext());
+  b.setText(title);b.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
+  b.setAutoSizeTextTypeUniformWithConfiguration(10,16,1,2);b.setMaxLines(1);
+  b.setPadding(host.dp(3),0,host.dp(3),0);b.setTextColor(hot?INK:WHITE);
+  b.setBackgroundColor(hot?ORANGE:PANEL);b.setOnClickListener(v->run.run());
+  host.flex(actions,b);
+ }
+ void timePage(){
+  picker=(TimePicker)dialog.getLayoutInflater().inflate(R.layout.alarm_time,content,false);
+  picker.setIs24HourView(true);picker.setHour(minute/60);picker.setMinute(minute%60);
+  content.addView(picker);
+  picker.setOnTimeChangedListener((v,h,m)->minute=h*60+m);
+  action("Next",true,()->{
+   picker.clearFocus();
+   minute=picker.getHour()*60+picker.getMinute();
+   dialog.dismiss();host.repeatDialog(minute);
+  });
+ }
+ void repeatPage(){
+  Main h=host;
+  tone=h.button("",false,this::pick);tone.setTextColor(MINT);
+  updateTone();
+  h.fill(content,tone,54);
+  h.fill(content,h.label("REPEAT WEEKLY",15,ORANGE),38);
+  for(int i=0;i<7;i++){
+   int bit=1<<i;
+   CheckBox day=new CheckBox(dialog.getContext());
+   day.setText(Repeat.DAYS[i]);day.setTextColor(WHITE);day.setTypeface(Typeface.MONOSPACE);
+   day.setChecked((mask&bit)!=0);
+   day.setOnCheckedChangeListener((v,on)->mask=on?mask|bit:mask&~bit);
+   h.fill(content,day,48);
+  }
+  h.fill(content,h.label("No days selected = one time",13,MUTED),34);
+  action("Once",false,()->save(0));
+  action("Save",true,()->save(mask));
+ }
+ void updateTone(){
+  Uri selected=AlarmTone.readable(host,sound);
+  String label=selected==null?"Default alarm":AlarmTone.title(host,selected);
+  tone.setText("♪  "+label);tone.setContentDescription("Change alarm sound, "+label);
+ }
+ void pick(){
+  Uri current=AlarmTone.readable(host,sound);
+  Intent i=new Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+   .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE,RingtoneManager.TYPE_ALARM)
+   .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE,"Alarm sound")
+   .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT,false)
+   .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT,true)
+   .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,AlarmTone.system())
+   .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,current==null?AlarmTone.system():current);
+  try{host.startActivityForResult(i,PICK);}
+  catch(ActivityNotFoundException|SecurityException ex){message("System alarm picker unavailable");}
+ }
+ void result(Intent data){
+  Uri uri=data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+  if(uri==null)return;
+  sound=RingtoneManager.isDefault(uri)?null:uri.toString();
+  if(sound!=null&&AlarmTone.readable(host,sound)==null){
+   sound=null;message("Sound unavailable. Using default alarm.");
+  }
+  updateTone();
+ }
+ void message(String text){Toast.makeText(host,text,Toast.LENGTH_LONG).show();}
+ void save(int days){
+  if(!host.ready())return;
+  host.saveAlarm(minute,days,sound);dialog.dismiss();
+ }
+ void store(Bundle b){
+  b.putInt("minute",minute);b.putInt("mask",mask);
+  b.putString("tone",sound);b.putBoolean("first",choosingTime);
+ }
+}
