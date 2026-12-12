@@ -16,12 +16,11 @@ public final class AlarmWidget extends AppWidgetProvider {
  }
  @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){
   Palette colors=Palette.current(c);
-  SharedPreferences p=Signal.prefs(c);long nearest=Long.MAX_VALUE;boolean snooze=false;
-  for(String key:Signal.alarms(c)){
-   int id=Integer.parseInt(key)+10;long due=p.getLong("due"+id,0);
-   if(due>0&&due<nearest){nearest=due;snooze=p.getBoolean("snooze"+id,false);}
-  }
-  boolean armed=nearest!=Long.MAX_VALUE;
+  SharedPreferences p=Signal.prefs(c);
+  int id=Signal.nearestAlarm(p);
+  boolean armed=id!=0;
+  boolean snooze=armed&&p.getBoolean("snooze"+id,false);
+  long nearest=p.getLong("due"+id,0);
   RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.alarm_widget);
   v.setInt(R.id.alarm_root,"setBackgroundResource",colors.frame);
   v.setTextColor(R.id.next_time,colors.fg);

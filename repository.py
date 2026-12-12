@@ -1,4 +1,6 @@
-from build import P, work, jdk, key, run, zipfile, subprocess, shutil
+from build import P, work, jdk, bt, key, run
+import zipfile, subprocess, shutil, re
+import xml.etree.ElementTree as ET
 import hashlib, json, time, socket, sys, webbrowser, http.server, struct, zlib, ipaddress
 sys.path.insert(0,str(work/'packages'))
 import qrcode
@@ -20,31 +22,57 @@ def icon():
     return b'\x89PNG\r\n\x1a\n'+block(b'IHDR',struct.pack('>IIBBBBB',96,96,8,2,0,0,0))+block(b'IDAT',zlib.compress(pixels))+block(b'IEND',b'')
 
 root=P('repo')
+source=ET.parse('AndroidManifest.xml').getroot()
+package_id=source.attrib['package']
+android='{http://schemas.android.com/apk/res/android}'
+version_code=int(source.attrib[android+'versionCode'])
+version_name=source.attrib[android+'versionName']
+apk=f'{package_id}_{version_code}.apk'
+
+def signed_manifest(file):
+    # Verify the actual artifact before copying it into the local feed.
+    certs=subprocess.check_output([jdk/'java.exe','-jar',bt/'lib/apksigner.jar',
+        'verify','--print-certs',file],text=True)
+    signer=fingerprint('release')
+    if re.findall(r'certificate SHA-256 digest: ([0-9a-f]+)',certs)!=[signer]:
+        raise ValueError('APK signing certificate differs from the release key.')
+    dump=subprocess.check_output([bt/'aapt.exe','dump','badging',file],encoding='utf8')
+    expected=f"package: name='{package_id}' versionCode='{version_code}' versionName='{version_name}'"
+    if not dump.startswith(expected):
+        raise ValueError('APK package or version differs from AndroidManifest.xml. Rebuild ZeroHour.apk.')
+    sdk={field:int(re.search(r"^"+tag+r":'([0-9]+)'",dump,re.M)[1])
+         for field,tag in [('minSdkVersion','sdkVersion'),('targetSdkVersion','targetSdkVersion')]}
+    permissions=[]
+    for line in dump.splitlines():
+        if line.startswith('uses-permission:'):
+            attrs=dict(re.findall(r"(\w+)='([^']+)'",line))
+            if 'maxSdkVersion' in attrs:
+                attrs['maxSdkVersion']=int(attrs['maxSdkVersion'])
+            permissions.append(attrs)
+    return dict(versionName=version_name,versionCode=version_code,usesSdk=sdk,
+                signer=dict(sha256=[signer]),usesPermission=permissions)
+
 def info(name):
     data=(root/name).read_bytes()
     return dict(name='/'+name,size=len(data),sha256=hashlib.sha256(data).hexdigest())
 def save(name,data):
     (root/name).write_text(json.dumps(data),encoding='utf8')
 def prepare(url):
+    store,password=key('repository')
+    manifest=signed_manifest('ZeroHour.apk')
     (root/'icons').mkdir(parents=True,exist_ok=True)
     (root/'icons/zerohour.png').write_bytes(icon())
-    apk='app.zerohour.android_14.apk'
     shutil.copyfile('ZeroHour.apk',root/apk)
     stamp=int(time.time()*1000)
     details=dict(name={'en-US':'ZeroHour'},description={'en-US':'Local clock, one-time and recurring alarms, stopwatch with laps and countdown timer.'},icon={'en-US':info('icons/zerohour.png')})
     repo=dict(**details,address=url,timestamp=stamp)
-    signer=fingerprint('release')
-    meta=dict(**details,summary={'en-US':'Offline clock with four modes'},added=stamp,lastUpdated=stamp,preferredSigner=signer)
-    perms=[dict(name='android.permission.'+s) for s in ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','RECEIVE_BOOT_COMPLETED','VIBRATE','USE_FULL_SCREEN_INTENT','ACCESS_COARSE_LOCATION']]
-    perms[1]['maxSdkVersion']=32
-    manifest=dict(versionName='2.7',versionCode=14,usesSdk=dict(minSdkVersion=26,targetSdkVersion=35),signer=dict(sha256=[signer]),usesPermission=perms)
+    meta=dict(**details,summary={'en-US':'Offline clock with four modes'},added=stamp,lastUpdated=stamp,preferredSigner=manifest['signer']['sha256'][0])
     version=dict(added=stamp,file=info(apk),manifest=manifest)
-    package=dict(metadata=meta,versions={info(apk)['sha256']:version})
-    save('index-v2.json',dict(repo=repo,packages={'app.zerohour.android':package}))
+    package=dict(metadata=meta,versions={version['file']['sha256']:version})
+    save('index-v2.json',dict(repo=repo,packages={package_id:package}))
     save('entry.json',dict(timestamp=stamp,version=30000,index=dict(**info('index-v2.json'),numPackages=1),diffs={}))
     jar=root/'entry.jar'
     with zipfile.ZipFile(jar,'w') as z:z.write(root/'entry.json','entry.json')
-    store,password=key('repository')
     run(jdk/'jarsigner.exe','-keystore',store,'-storepass:file',password,'-sigalg','SHA256withRSA','-digestalg','SHA-256',jar,'repository')
     run(jdk/'jarsigner.exe','-verify',jar)
     link=url+'?fingerprint='+fingerprint('repository').upper()
@@ -63,7 +91,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):self.serve(True)
     def serve(self,body):
         path=self.path.split('?')[0]
-        files=['entry.jar','entry.json','index-v2.json','icons/zerohour.png','app.zerohour.android_14.apk']
+        files=['entry.jar','entry.json','index-v2.json','icons/zerohour.png',apk]
         if path not in ['/fdroid/repo/'+f for f in files]:
             self.send_error(404)
             return

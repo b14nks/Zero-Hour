@@ -17,7 +17,12 @@ public class Main extends Activity {
  final String[] names={"CLOCK","ALARM","STOPWATCH","TIMER"};
  SharedPreferences p;
  LinearLayout body,nav;
- TextView digits,date,status,indicator,mode;
+ TextView digits,date,status,indicator,mode,nextAlarm;
+ static final DateTimeFormatter DATE=DateTimeFormatter.ofPattern("EEE   /   dd MMM yyyy",Locale.US);
+ static final DateTimeFormatter TIME=DateTimeFormatter.ofPattern("HH:mm:ss");
+ static final DateTimeFormatter OFFSET=DateTimeFormatter.ofPattern("OOOO",Locale.US);
+ ZonedDateTime lastClock;
+ boolean alarmChanged;
  Console scope;
  DisplayPanel settings;
  int tab;
@@ -94,6 +99,7 @@ public class Main extends Activity {
   super.onNewIntent(i);if("alarms".equals(i.getAction())){tab=1;show();}
  }
  final SharedPreferences.OnSharedPreferenceChangeListener change=(prefs,key)->{
+  if(key==null||key.startsWith("due")||"alarms".equals(key))alarmChanged=true;
   if("alertEvent".equals(key)){
    int id=prefs.getInt("alertId",0);
    if(Signal.ringing(this,id))startActivity(Signal.screen(this,id));
@@ -128,6 +134,8 @@ public class Main extends Activity {
  }
  void show(){
   body.removeAllViews();nav.removeAllViews();scope=null;
+  lastClock=null;
+  digits=status=nextAlarm=null;
   indicator.setText("0"+(tab+1));
   mode.setText(names[tab]);
   if(tab==0)((ScrollView)body.getParent()).scrollTo(0,0);
@@ -141,17 +149,20 @@ public class Main extends Activity {
    Landscape scene=Landscape.current(this);
    if(scene!=Landscape.NONE)fill(body,new Landscape.Banner(this,scene,colors),Math.min(102,(width()-36)/4));
   }
-  digits=label("",110,colors.fg);digits.setTypeface(Typeface.create("sans-serif-condensed",1));
-  status=label("",14,colors.accent);
   if(tab==1)alarmScreen();
   else{
    scope=new Console(this);
    flex(body,scope);
-   if(tab==2)fill(body,digits,Math.min(104,width()/4));
+   if(tab==2){
+    digits=label("",110,colors.fg);
+    digits.setTypeface(Typeface.create("sans-serif-condensed",1));
+    fill(body,digits,Math.min(104,width()/4));
+   }
+   status=label("",14,colors.accent);
    fill(body,status,40);
    if(tab==0){
-    TextView next=button("",false,()->{tab=1;show();});next.setTextColor(colors.secondary);
-    fill(body,next,50);next.setTag("next");
+    nextAlarm=button("",false,()->{tab=1;show();});nextAlarm.setTextColor(colors.secondary);
+    fill(body,nextAlarm,50);
    }else if(tab==2)watchScreen();
    else timerScreen();
   }
@@ -291,29 +302,36 @@ public class Main extends Activity {
   boolean fast=tab==2&&get("since")>0||tab==3&&active&&remaining()<60000&&p.getBoolean("hundredths",true);
   handler.postDelayed(this,fast?32:tab==0&&scope.motion&&scope.face!=2?90:250);
  }};
- String summary(){
-  long nearest=Long.MAX_VALUE;int count=0;
-  for(String k:alarms(this)){
-   long t=get("due"+(10+Integer.parseInt(k)));
-   if(t>0){nearest=Math.min(t,nearest);count++;}
+ void updateClock(){
+  ZonedDateTime now=ZonedDateTime.now();
+  boolean calendarChanged=lastClock==null||!now.toLocalDate().equals(lastClock.toLocalDate())
+      ||!now.getZone().equals(lastClock.getZone())||!now.getOffset().equals(lastClock.getOffset());
+  if(calendarChanged){
+   date.setText(now.format(DATE).toUpperCase(Locale.US));
+   status.setText("LOCAL   //   "+now.format(OFFSET));
   }
-  return count==0?"NO ALARMS  /  + ADD":"NEXT ALARM   "+when(nearest)+"   "+local(nearest).format(DateTimeFormatter.ofPattern("HH:mm"));
+  if(calendarChanged||alarmChanged){
+   int id=nearestAlarm(p);
+   long due=get("due"+id);
+   nextAlarm.setText(id==0?"NO ALARMS  /  + ADD":
+      "NEXT ALARM   "+when(due)+"   "+local(due).format(DateTimeFormatter.ofPattern("HH:mm")));
+   alarmChanged=false;
+  }
+  if(calendarChanged||now.toEpochSecond()!=lastClock.toEpochSecond())
+   scope.setContentDescription(now.format(TIME));
+  lastClock=now;
  }
  void update(){
   active=get("due1")>0;
   if(tab==1)return;
-  ZonedDateTime t=ZonedDateTime.now();
   if(tab==0){
-   date.setText(t.format(DateTimeFormatter.ofPattern("EEE   /   dd MMM yyyy",Locale.US)).toUpperCase(Locale.US));
-   scope.setContentDescription(t.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
-   status.setText("LOCAL   //   "+t.format(DateTimeFormatter.ofPattern("OOOO",Locale.US)));
-   ((TextView)body.findViewWithTag("next")).setText(summary());
+   updateClock();
   }else if(tab==2){
    date.setText(get("since")!=0?"●  RUNNING":elapsed()>0?"PAUSED":"READY");
    digits.setText(lap(elapsed()));status.setText("LAPS   /   "+get("count"));
   }else{
    date.setText(active?"●  COUNTDOWN":p.contains("left")?"PAUSED":"DURATION");
-   scope.setContentDescription("Timer "+fmt(remaining()+999));status.setText(active?"ENDS   /   "+local(get("end")).format(DateTimeFormatter.ofPattern("HH:mm:ss")):remaining()>3599000?"HRS     MIN     SEC":"MIN     SEC");
+   scope.setContentDescription("Timer "+fmt(remaining()+999));status.setText(active?"ENDS   /   "+local(get("end")).format(TIME):remaining()>3599000?"HRS     MIN     SEC":"MIN     SEC");
   }
   scope.invalidate();
  }

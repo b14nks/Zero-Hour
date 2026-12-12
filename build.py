@@ -1,4 +1,4 @@
-import os, subprocess, zipfile, secrets, shutil, pathlib, tempfile
+import os, subprocess, zipfile, pathlib, tempfile
 P=pathlib.Path
 os.chdir(P(__file__).parent)
 work=P('.work')
@@ -12,11 +12,11 @@ def java(*args):
 def key(name):
     file=work/(name+'.p12')
     password=work/(name+'.pass')
-    if not file.exists():
-        password.write_text(secrets.token_hex(32))
-        run(jdk/'keytool.exe','-genkeypair','-keystore',file,'-storepass:file',password,'-alias',name,'-keyalg','RSA','-keysize',3072,'-validity',10000,'-dname','CN=ZeroHour '+name)
+    if not file.is_file() or not password.is_file():
+        raise FileNotFoundError(f"Missing {name} signing file. Restore the original key and password together.")
     return file,password
 if __name__=='__main__':
+    file,password=key('release')
     run(bt/'aapt2.exe','compile','--dir','res','-o',work/'resources.zip')
     run(bt/'aapt2.exe','link','-I',sdk,'--manifest','AndroidManifest.xml','-o',work/'base.apk',work/'resources.zip','--java',work)
     # Compile each release from scratch so removed views never enter the DEX.
@@ -26,6 +26,5 @@ if __name__=='__main__':
         run(jdk/'java.exe','-Xmx512m','-cp',bt/'lib/d8.jar','com.android.tools.r8.D8','--min-api','26','--lib',sdk,'--output',work,*list((classes).rglob('*.class')))
     with zipfile.ZipFile(work/'base.apk','a') as z:z.write(work/'classes.dex','classes.dex')
     run(bt/'zipalign.exe','-f','4',work/'base.apk',work/'aligned.apk')
-    file,password=key('release')
     java(bt/'lib/apksigner.jar','sign','--ks',file,'--ks-pass','file:'+str(password),'--out','ZeroHour.apk',work/'aligned.apk')
     java(bt/'lib/apksigner.jar','verify','--verbose','--print-certs','ZeroHour.apk')

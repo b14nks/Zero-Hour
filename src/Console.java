@@ -18,7 +18,7 @@ final class Console extends View {
 
  Console(Main host){
   super(host);colors=host.colors;h=host;page=h.tab;face=h.p.getInt("face",0);
-  laps=new LapStats(page==2?h.p.getString("laps",""):"");
+  laps=page==2?new LapStats(h.p.getString("laps","")):null;
   scan=h.p.getBoolean("scan",false);glow=h.p.getBoolean("glow",false);
   jp=h.p.getBoolean("jp",true);motion=motion(h.p);
   b.setTypeface(Typeface.create(Typeface.MONOSPACE,1));
@@ -167,11 +167,12 @@ final class Console extends View {
  }
  static void digital(Canvas c,String s,float cy,int color,Paint b,Path path,boolean glow){
   float units=0;
-  for(char ch:s.toCharArray())units+=Character.isDigit(ch)?48:16;
+  char[] chars=s.toCharArray();
+  for(char ch:chars)units+=Character.isDigit(ch)?48:16;
   float scale=Math.min(1.44f,332/units);
   c.save();c.translate(170-units*scale/2,cy);c.scale(scale,scale);
   if(glow)b.setShadowLayer(6,0,0,(color&0xffffff)|0x66000000);
-  for(char ch:s.toCharArray()){
+  for(char ch:chars){
    if(!Character.isDigit(ch)){
     b.setColor(color);
     if(ch==':'){c.drawCircle(7,-12,4,b);c.drawCircle(7,12,4,b);}else c.drawCircle(7,30,4,b);

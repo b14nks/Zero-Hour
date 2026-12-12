@@ -4,7 +4,7 @@ An offline clock for Android 8 and newer with one-time and recurring alarms, a l
 
 ## Moving from 2.0 or earlier
 
-ZeroHour 2.1 uses the Android package ID `app.zerohour.android`. Android installs it alongside the [previous app](https://github.com/b14nks/Zero-Hour/releases/tag/v2.0). Your alarms, settings and widgets do not transfer automatically.
+ZeroHour 2.1 and later use the Android package ID `app.zerohour.android`. Android installs it alongside the [previous app](https://github.com/b14nks/Zero-Hour/releases/tag/v2.0). Your alarms, settings and widgets do not transfer automatically.
 
 1. Keep the previous app installed while you set up ZeroHour. In Obtainium, remove the old tracking entry without uninstalling the app. Add the repository again using the steps below. You can also install the APK directly first.
 2. Grant notification and alarm access, recreate your alarms and widgets, and test a short alarm.
@@ -105,8 +105,10 @@ Use Python 3.11+ and extract the following under .work, retaining their folder n
 - [Android platform 35](https://dl.google.com/android/repository/platform-35_r02.zip)
 - [Android build tools 35](https://dl.google.com/android/repository/build-tools_r35_windows.zip)
 
-Run `python build.py`, then `python -m pip install --target .work/packages qrcode==8.2`, `python repository.py --prepare` and `python verify.py`. Update the app version in the manifest and repository script together for future releases.
+The build requires the existing release keystore and password in `.work/release.p12` and `.work/release.pass`. The optional F-Droid feed requires the matching `.work/repository.p12` and `.work/repository.pass`. The scripts stop if required files are missing. Independent builds need their own signing identity and cannot update official installs.
 
-Keep .work private. Back up its two .p12 signing keys and corresponding .pass files securely. The passwords are stored beside the keys and should be protected together. Losing the keys breaks update continuity. Never distribute .work. Only repo contains public repository files.
+Run `python build.py`, then `python -m pip install --target .work/packages qrcode==8.2`, `python repository.py --prepare` and `python verify.py`. For future releases, update the version in AndroidManifest.xml and rebuild. The local feed checks the APK package, version and signing certificate before indexing it. SDK and permission metadata come from the APK.
+
+Keep .work private. Back up its two .p12 signing keys and corresponding .pass files securely. The passwords are stored beside the keys and should be protected together. Losing the keys breaks update continuity. Never distribute .work. Serve only the files allowlisted by repository.py. Keep archived local builds outside the feed.
 
 To update an existing installation of ZeroHour, keep the Android package ID unchanged and sign the new APK with the original release key.

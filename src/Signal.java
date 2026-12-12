@@ -39,6 +39,20 @@ public class Signal extends BroadcastReceiver {
   if(id!=1)AlarmWidget.refresh(c);
  }
  static Set<String> alarms(Context c){return new TreeSet<>(prefs(c).getStringSet("alarms",Collections.emptySet()));}
+ // The clock tab and home-screen widget must agree on which alarm is next.
+ static int nearestAlarm(SharedPreferences p){
+  int result=0;
+  long earliest=Long.MAX_VALUE;
+  for(String key:p.getStringSet("alarms",Collections.emptySet())){
+   int id=Integer.parseInt(key)+10;
+   long due=p.getLong("due"+id,0);
+   if(due>0&&(due<earliest||(due==earliest&&id<result))){
+    earliest=due;
+    result=id;
+   }
+  }
+  return result;
+ }
  static Intent screen(Context c,int id){
   return new Intent(c,Ring.class).putExtra("id",id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
  }
@@ -77,8 +91,7 @@ public class Signal extends BroadcastReceiver {
    if("ring".equals(op)){
     long due=p.getLong("due"+id,0);
     if(due==0)return;
-    if(id==1)p.edit().remove("left").remove("end").apply();
-    if(id==1)p.edit().remove("due1").apply();
+    if(id==1)p.edit().remove("left").remove("end").remove("due1").apply();
     else arm(c,id,days(c,id)!=0);
     alert(c,id);
    }else{
