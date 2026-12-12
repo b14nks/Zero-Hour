@@ -12,13 +12,26 @@ final class ThemedDigits {
  static void draw(Canvas canvas,String value,float cy,int color,Palette theme,boolean glow){
   Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);paint.setColor(color);
   if(glow)paint.setShadowLayer(5,0,0,(color&0xffffff)|0x55000000);
-  if(theme==Palette.PAPER){
-   paint.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));
+  boolean pixel=theme==Palette.GAMEBOY||theme==Palette.PHOSPHOR||theme==Palette.AMBER;
+  if(theme!=Palette.NOTHING&&!pixel){
+   boolean stencil=theme==Palette.BLUEPRINT||theme==Palette.INDUSTRIAL;
+   boolean serif=theme==Palette.SAKURA||theme==Palette.BONSAI||theme==Palette.OXIDE;
+   boolean heavy=theme==Palette.SOLARIS||theme==Palette.INDUSTRIAL||theme==Palette.OXIDE;
+   String family=serif?"serif":heavy?"sans-serif-condensed":theme==Palette.MONOCHROME||theme==Palette.FROST?"sans-serif-light":"sans-serif";
+   paint.setTypeface(Typeface.create(family,heavy?Typeface.BOLD:Typeface.NORMAL));
    paint.setTextSize(90);paint.setTextAlign(Paint.Align.CENTER);
-   paint.setTextSize(Math.min(92,90*328/paint.measureText(value)));
-   canvas.drawText(value,170,cy-(paint.ascent()+paint.descent())/2,paint);
+   if(stencil)paint.setLetterSpacing(.045f);
+   paint.setTextSize(Math.min(92,90*324/paint.measureText(value)));
+   float baseline=cy-(paint.ascent()+paint.descent())/2;
+   if(theme==Palette.BLUEPRINT){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.6f);}
+   if(theme==Palette.VAPOR){
+    paint.setColor(theme.accent);canvas.drawText(value,173,baseline+3,paint);
+    paint.setColor(theme.secondary);canvas.drawText(value,167,baseline-2,paint);paint.setColor(color);
+   }
+   canvas.drawText(value,170,baseline,paint);
    return;
   }
+
   int units=0;
   for(int i=0;i<value.length();i++)units+=Character.isDigit(value.charAt(i))?6:2;
   float spacing=Math.min(14,328f/(units-1)),x=170-(units-2)*spacing/2;
@@ -33,7 +46,11 @@ final class ThemedDigits {
     paint.setColor(color);
     int[] glyph=GLYPHS[ch-'0'];
     for(int row=0;row<7;row++)for(int col=0;col<5;col++)
-     if((glyph[row]&(16>>col))!=0)canvas.drawCircle(x+col*spacing,cy+(row-3)*spacing,.411f*spacing,paint);
+     if((glyph[row]&(16>>col))!=0){
+      float cx=x+col*spacing,y=cy+(row-3)*spacing,r=.445f*spacing;
+      if(pixel)canvas.drawRect(cx-r,y-r,cx+r,y+r,paint);
+      else canvas.drawCircle(cx,y,.411f*spacing,paint);
+     }
     x+=spacing*6;
    }
   }

@@ -36,8 +36,7 @@ public final class Ring extends Activity {
  }
  @Override protected void onCreate(Bundle state){
   colors=Palette.current(this);
-  if(colors==Palette.PAPER)setTheme(R.style.PaperApp);
-  else if(colors==Palette.NOTHING)setTheme(R.style.NothingApp);
+  if(colors.app!=0)setTheme(colors.app);
   super.onCreate(state);id=getIntent().getIntExtra("id",0);
   if(id==0){finish();return;}
   if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}

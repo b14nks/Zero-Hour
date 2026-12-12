@@ -1,0 +1,357 @@
+<resources>
+ <style name="FrostApp" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:colorAccent">#125d88</item>
+  <item name="android:colorControlActivated">#125d88</item>
+  <item name="android:windowBackground">#f0faff</item>
+  <item name="android:textColorPrimary">#153245</item>
+  <item name="android:colorControlNormal">#41647b</item>
+  <item name="android:colorBackground">#f0faff</item>
+  <item name="android:alertDialogTheme">@style/FrostAlert</item>
+  <item name="android:windowLightStatusBar">true</item>
+ </style>
+ <style name="FrostPanel" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+  <item name="android:colorAccent">#125d88</item>
+  <item name="android:colorControlActivated">#125d88</item>
+  <item name="android:windowBackground">#f0faff</item>
+  <item name="android:textColorPrimary">#153245</item>
+  <item name="android:colorControlNormal">#41647b</item>
+  <item name="android:colorBackground">#f0faff</item>
+ </style>
+ <style name="FrostAlert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#125d88</item>
+  <item name="android:colorControlActivated">#125d88</item>
+  <item name="android:windowBackground">#f0faff</item>
+  <item name="android:textColorPrimary">#153245</item>
+  <item name="android:colorControlNormal">#41647b</item>
+  <item name="android:colorBackground">#f0faff</item>
+ </style>
+ <style name="PhosphorApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#39ff70</item>
+  <item name="android:colorControlActivated">#39ff70</item>
+  <item name="android:windowBackground">#050a06</item>
+  <item name="android:textColorPrimary">#b6ffca</item>
+  <item name="android:colorControlNormal">#75cd94</item>
+  <item name="android:colorBackground">#050a06</item>
+  <item name="android:alertDialogTheme">@style/PhosphorAlert</item>
+ </style>
+ <style name="PhosphorPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#39ff70</item>
+  <item name="android:colorControlActivated">#39ff70</item>
+  <item name="android:windowBackground">#050a06</item>
+  <item name="android:textColorPrimary">#b6ffca</item>
+  <item name="android:colorControlNormal">#75cd94</item>
+  <item name="android:colorBackground">#050a06</item>
+ </style>
+ <style name="PhosphorAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#39ff70</item>
+  <item name="android:colorControlActivated">#39ff70</item>
+  <item name="android:windowBackground">#050a06</item>
+  <item name="android:textColorPrimary">#b6ffca</item>
+  <item name="android:colorControlNormal">#75cd94</item>
+  <item name="android:colorBackground">#050a06</item>
+ </style>
+ <style name="AmberApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#ffb337</item>
+  <item name="android:colorControlActivated">#ffb337</item>
+  <item name="android:windowBackground">#140d06</item>
+  <item name="android:textColorPrimary">#ffe8bb</item>
+  <item name="android:colorControlNormal">#d3a469</item>
+  <item name="android:colorBackground">#140d06</item>
+  <item name="android:alertDialogTheme">@style/AmberAlert</item>
+ </style>
+ <style name="AmberPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ffb337</item>
+  <item name="android:colorControlActivated">#ffb337</item>
+  <item name="android:windowBackground">#140d06</item>
+  <item name="android:textColorPrimary">#ffe8bb</item>
+  <item name="android:colorControlNormal">#d3a469</item>
+  <item name="android:colorBackground">#140d06</item>
+ </style>
+ <style name="AmberAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#ffb337</item>
+  <item name="android:colorControlActivated">#ffb337</item>
+  <item name="android:windowBackground">#140d06</item>
+  <item name="android:textColorPrimary">#ffe8bb</item>
+  <item name="android:colorControlNormal">#d3a469</item>
+  <item name="android:colorBackground">#140d06</item>
+ </style>
+ <style name="BlueprintApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#82d9ff</item>
+  <item name="android:colorControlActivated">#82d9ff</item>
+  <item name="android:windowBackground">#082b59</item>
+  <item name="android:textColorPrimary">#f0faff</item>
+  <item name="android:colorControlNormal">#a3cae9</item>
+  <item name="android:colorBackground">#082b59</item>
+  <item name="android:alertDialogTheme">@style/BlueprintAlert</item>
+ </style>
+ <style name="BlueprintPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#82d9ff</item>
+  <item name="android:colorControlActivated">#82d9ff</item>
+  <item name="android:windowBackground">#082b59</item>
+  <item name="android:textColorPrimary">#f0faff</item>
+  <item name="android:colorControlNormal">#a3cae9</item>
+  <item name="android:colorBackground">#082b59</item>
+ </style>
+ <style name="BlueprintAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#82d9ff</item>
+  <item name="android:colorControlActivated">#82d9ff</item>
+  <item name="android:windowBackground">#082b59</item>
+  <item name="android:textColorPrimary">#f0faff</item>
+  <item name="android:colorControlNormal">#a3cae9</item>
+  <item name="android:colorBackground">#082b59</item>
+ </style>
+ <style name="SakuraApp" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:colorAccent">#9b345a</item>
+  <item name="android:colorControlActivated">#9b345a</item>
+  <item name="android:windowBackground">#fff4f4</item>
+  <item name="android:textColorPrimary">#4d2038</item>
+  <item name="android:colorControlNormal">#845168</item>
+  <item name="android:colorBackground">#fff4f4</item>
+  <item name="android:alertDialogTheme">@style/SakuraAlert</item>
+  <item name="android:windowLightStatusBar">true</item>
+ </style>
+ <style name="SakuraPanel" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+  <item name="android:colorAccent">#9b345a</item>
+  <item name="android:colorControlActivated">#9b345a</item>
+  <item name="android:windowBackground">#fff4f4</item>
+  <item name="android:textColorPrimary">#4d2038</item>
+  <item name="android:colorControlNormal">#845168</item>
+  <item name="android:colorBackground">#fff4f4</item>
+ </style>
+ <style name="SakuraAlert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#9b345a</item>
+  <item name="android:colorControlActivated">#9b345a</item>
+  <item name="android:windowBackground">#fff4f4</item>
+  <item name="android:textColorPrimary">#4d2038</item>
+  <item name="android:colorControlNormal">#845168</item>
+  <item name="android:colorBackground">#fff4f4</item>
+ </style>
+ <style name="MidnightApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#ac9cff</item>
+  <item name="android:colorControlActivated">#ac9cff</item>
+  <item name="android:windowBackground">#101022</item>
+  <item name="android:textColorPrimary">#e8e6ff</item>
+  <item name="android:colorControlNormal">#b5b0d6</item>
+  <item name="android:colorBackground">#101022</item>
+  <item name="android:alertDialogTheme">@style/MidnightAlert</item>
+ </style>
+ <style name="MidnightPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ac9cff</item>
+  <item name="android:colorControlActivated">#ac9cff</item>
+  <item name="android:windowBackground">#101022</item>
+  <item name="android:textColorPrimary">#e8e6ff</item>
+  <item name="android:colorControlNormal">#b5b0d6</item>
+  <item name="android:colorBackground">#101022</item>
+ </style>
+ <style name="MidnightAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#ac9cff</item>
+  <item name="android:colorControlActivated">#ac9cff</item>
+  <item name="android:windowBackground">#101022</item>
+  <item name="android:textColorPrimary">#e8e6ff</item>
+  <item name="android:colorControlNormal">#b5b0d6</item>
+  <item name="android:colorBackground">#101022</item>
+ </style>
+ <style name="MonochromeApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#ffffff</item>
+  <item name="android:colorControlActivated">#ffffff</item>
+  <item name="android:windowBackground">#000000</item>
+  <item name="android:textColorPrimary">#ffffff</item>
+  <item name="android:colorControlNormal">#bcbcbc</item>
+  <item name="android:colorBackground">#000000</item>
+  <item name="android:alertDialogTheme">@style/MonochromeAlert</item>
+ </style>
+ <style name="MonochromePanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ffffff</item>
+  <item name="android:colorControlActivated">#ffffff</item>
+  <item name="android:windowBackground">#000000</item>
+  <item name="android:textColorPrimary">#ffffff</item>
+  <item name="android:colorControlNormal">#bcbcbc</item>
+  <item name="android:colorBackground">#000000</item>
+ </style>
+ <style name="MonochromeAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#ffffff</item>
+  <item name="android:colorControlActivated">#ffffff</item>
+  <item name="android:windowBackground">#000000</item>
+  <item name="android:textColorPrimary">#ffffff</item>
+  <item name="android:colorControlNormal">#bcbcbc</item>
+  <item name="android:colorBackground">#000000</item>
+ </style>
+ <style name="SolarisApp" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:colorAccent">#a93e0b</item>
+  <item name="android:colorControlActivated">#a93e0b</item>
+  <item name="android:windowBackground">#fff1cf</item>
+  <item name="android:textColorPrimary">#402717</item>
+  <item name="android:colorControlNormal">#755039</item>
+  <item name="android:colorBackground">#fff1cf</item>
+  <item name="android:alertDialogTheme">@style/SolarisAlert</item>
+  <item name="android:windowLightStatusBar">true</item>
+ </style>
+ <style name="SolarisPanel" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+  <item name="android:colorAccent">#a93e0b</item>
+  <item name="android:colorControlActivated">#a93e0b</item>
+  <item name="android:windowBackground">#fff1cf</item>
+  <item name="android:textColorPrimary">#402717</item>
+  <item name="android:colorControlNormal">#755039</item>
+  <item name="android:colorBackground">#fff1cf</item>
+ </style>
+ <style name="SolarisAlert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#a93e0b</item>
+  <item name="android:colorControlActivated">#a93e0b</item>
+  <item name="android:windowBackground">#fff1cf</item>
+  <item name="android:textColorPrimary">#402717</item>
+  <item name="android:colorControlNormal">#755039</item>
+  <item name="android:colorBackground">#fff1cf</item>
+ </style>
+ <style name="IndustrialApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#ffd400</item>
+  <item name="android:colorControlActivated">#ffd400</item>
+  <item name="android:windowBackground">#161616</item>
+  <item name="android:textColorPrimary">#eeeeee</item>
+  <item name="android:colorControlNormal">#bbbbbb</item>
+  <item name="android:colorBackground">#161616</item>
+  <item name="android:alertDialogTheme">@style/IndustrialAlert</item>
+ </style>
+ <style name="IndustrialPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ffd400</item>
+  <item name="android:colorControlActivated">#ffd400</item>
+  <item name="android:windowBackground">#161616</item>
+  <item name="android:textColorPrimary">#eeeeee</item>
+  <item name="android:colorControlNormal">#bbbbbb</item>
+  <item name="android:colorBackground">#161616</item>
+ </style>
+ <style name="IndustrialAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#ffd400</item>
+  <item name="android:colorControlActivated">#ffd400</item>
+  <item name="android:windowBackground">#161616</item>
+  <item name="android:textColorPrimary">#eeeeee</item>
+  <item name="android:colorControlNormal">#bbbbbb</item>
+  <item name="android:colorBackground">#161616</item>
+ </style>
+ <style name="OceanApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#48ddd8</item>
+  <item name="android:colorControlActivated">#48ddd8</item>
+  <item name="android:windowBackground">#051c29</item>
+  <item name="android:textColorPrimary">#dbfff7</item>
+  <item name="android:colorControlNormal">#95c8cc</item>
+  <item name="android:colorBackground">#051c29</item>
+  <item name="android:alertDialogTheme">@style/OceanAlert</item>
+ </style>
+ <style name="OceanPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#48ddd8</item>
+  <item name="android:colorControlActivated">#48ddd8</item>
+  <item name="android:windowBackground">#051c29</item>
+  <item name="android:textColorPrimary">#dbfff7</item>
+  <item name="android:colorControlNormal">#95c8cc</item>
+  <item name="android:colorBackground">#051c29</item>
+ </style>
+ <style name="OceanAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#48ddd8</item>
+  <item name="android:colorControlActivated">#48ddd8</item>
+  <item name="android:windowBackground">#051c29</item>
+  <item name="android:textColorPrimary">#dbfff7</item>
+  <item name="android:colorControlNormal">#95c8cc</item>
+  <item name="android:colorBackground">#051c29</item>
+ </style>
+ <style name="BonsaiApp" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:colorAccent">#336147</item>
+  <item name="android:colorControlActivated">#336147</item>
+  <item name="android:windowBackground">#ecf0dd</item>
+  <item name="android:textColorPrimary">#1a392d</item>
+  <item name="android:colorControlNormal">#49614e</item>
+  <item name="android:colorBackground">#ecf0dd</item>
+  <item name="android:alertDialogTheme">@style/BonsaiAlert</item>
+  <item name="android:windowLightStatusBar">true</item>
+ </style>
+ <style name="BonsaiPanel" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+  <item name="android:colorAccent">#336147</item>
+  <item name="android:colorControlActivated">#336147</item>
+  <item name="android:windowBackground">#ecf0dd</item>
+  <item name="android:textColorPrimary">#1a392d</item>
+  <item name="android:colorControlNormal">#49614e</item>
+  <item name="android:colorBackground">#ecf0dd</item>
+ </style>
+ <style name="BonsaiAlert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#336147</item>
+  <item name="android:colorControlActivated">#336147</item>
+  <item name="android:windowBackground">#ecf0dd</item>
+  <item name="android:textColorPrimary">#1a392d</item>
+  <item name="android:colorControlNormal">#49614e</item>
+  <item name="android:colorBackground">#ecf0dd</item>
+ </style>
+ <style name="VaporApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#ff61ca</item>
+  <item name="android:colorControlActivated">#ff61ca</item>
+  <item name="android:windowBackground">#190c32</item>
+  <item name="android:textColorPrimary">#fff1ff</item>
+  <item name="android:colorControlNormal">#d7b3ee</item>
+  <item name="android:colorBackground">#190c32</item>
+  <item name="android:alertDialogTheme">@style/VaporAlert</item>
+ </style>
+ <style name="VaporPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ff61ca</item>
+  <item name="android:colorControlActivated">#ff61ca</item>
+  <item name="android:windowBackground">#190c32</item>
+  <item name="android:textColorPrimary">#fff1ff</item>
+  <item name="android:colorControlNormal">#d7b3ee</item>
+  <item name="android:colorBackground">#190c32</item>
+ </style>
+ <style name="VaporAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#ff61ca</item>
+  <item name="android:colorControlActivated">#ff61ca</item>
+  <item name="android:windowBackground">#190c32</item>
+  <item name="android:textColorPrimary">#fff1ff</item>
+  <item name="android:colorControlNormal">#d7b3ee</item>
+  <item name="android:colorBackground">#190c32</item>
+ </style>
+ <style name="OxideApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#ef905d</item>
+  <item name="android:colorControlActivated">#ef905d</item>
+  <item name="android:windowBackground">#241913</item>
+  <item name="android:textColorPrimary">#f4dec0</item>
+  <item name="android:colorControlNormal">#d3b292</item>
+  <item name="android:colorBackground">#241913</item>
+  <item name="android:alertDialogTheme">@style/OxideAlert</item>
+ </style>
+ <style name="OxidePanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#ef905d</item>
+  <item name="android:colorControlActivated">#ef905d</item>
+  <item name="android:windowBackground">#241913</item>
+  <item name="android:textColorPrimary">#f4dec0</item>
+  <item name="android:colorControlNormal">#d3b292</item>
+  <item name="android:colorBackground">#241913</item>
+ </style>
+ <style name="OxideAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#ef905d</item>
+  <item name="android:colorControlActivated">#ef905d</item>
+  <item name="android:windowBackground">#241913</item>
+  <item name="android:textColorPrimary">#f4dec0</item>
+  <item name="android:colorControlNormal">#d3b292</item>
+  <item name="android:colorBackground">#241913</item>
+ </style>
+ <style name="GameboyApp" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:colorAccent">#0f380f</item>
+  <item name="android:colorControlActivated">#0f380f</item>
+  <item name="android:windowBackground">#9bbc0f</item>
+  <item name="android:textColorPrimary">#0f380f</item>
+  <item name="android:colorControlNormal">#306230</item>
+  <item name="android:colorBackground">#9bbc0f</item>
+  <item name="android:alertDialogTheme">@style/GameboyAlert</item>
+  <item name="android:windowLightStatusBar">true</item>
+ </style>
+ <style name="GameboyPanel" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+  <item name="android:colorAccent">#0f380f</item>
+  <item name="android:colorControlActivated">#0f380f</item>
+  <item name="android:windowBackground">#9bbc0f</item>
+  <item name="android:textColorPrimary">#0f380f</item>
+  <item name="android:colorControlNormal">#306230</item>
+  <item name="android:colorBackground">#9bbc0f</item>
+ </style>
+ <style name="GameboyAlert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#0f380f</item>
+  <item name="android:colorControlActivated">#0f380f</item>
+  <item name="android:windowBackground">#9bbc0f</item>
+  <item name="android:textColorPrimary">#0f380f</item>
+  <item name="android:colorControlNormal">#306230</item>
+  <item name="android:colorBackground">#9bbc0f</item>
+ </style>
+</resources>

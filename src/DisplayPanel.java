@@ -13,6 +13,68 @@ final class DisplayPanel extends Dialog {
  static final String[] KEYS={"animate","reduce","scan","glow","jp","effects","hundredths"};
  static final String[] LABELS={"Animations","Reduce motion","Scanlines","Subtle glow","Japanese labels","Interface sounds","Timer hundredths"};
  static final String[] FACES={"Digital + Synapse","Synapse only","Digital only"};
+ final Main host;
+ Palette chosen;
+ Landscape scene;
+ Dialog gallery;
+ final LinearLayout preview;
+ final TextView themeButton,sceneButton;
+
+ void refreshPreview(){
+  themeButton.setText("Theme   /   "+chosen.label+"   ›");
+  sceneButton.setText("Landscape   /   "+scene.label+"   ›");
+  preview.removeAllViews();preview.setBackgroundColor(chosen.bg);
+  if(scene!=Landscape.NONE)host.fill(preview,new Landscape.Banner(host,scene,chosen),52);
+  host.fill(preview,new Sample(host,chosen),48);
+  preview.setContentDescription(chosen.label+", "+scene.label);
+ }
+ static final class Sample extends android.view.View{
+  final Palette theme;
+  Sample(Main h,Palette palette){super(h);theme=palette;setBackgroundColor(theme.bg);}
+  @Override protected void onDraw(android.graphics.Canvas c){
+   float scale=Math.min(getWidth()/340f,getHeight()/120f);
+   c.translate((getWidth()-340*scale)/2,getHeight()/2f);c.scale(scale,scale);
+   if(theme==Palette.EVA)Console.digital(c,"09:41",0,theme.fg,new android.graphics.Paint(1),new android.graphics.Path(),false);
+   else ThemedDigits.draw(c,"09:41",0,theme.fg,theme,false);
+  }
+ }
+ void choose(boolean themes){
+  Main h=host;
+  gallery=new Dialog(h,colors.dialog);
+  LinearLayout page=h.column(),list=h.column();
+  page.setPadding(h.dp(10),0,h.dp(10),h.dp(8));
+  h.fill(page,h.label(themes?"THEME":"LANDSCAPE",18,colors.accent),50);
+  ScrollView sc=new ScrollView(h);sc.addView(list);
+  page.addView(sc,new LinearLayout.LayoutParams(-1,-2,1));
+  int count=themes?Palette.values().length:Landscape.values().length;
+  for(int i=0;i<count;i++){
+   Palette t=themes?Palette.values()[i]:chosen;
+   Landscape l=themes?scene:Landscape.values()[i];
+   boolean selected=themes?t==chosen:l==scene;
+   String name=themes?t.label:l.label;
+   LinearLayout row=h.row();
+   row.setBackgroundColor(t.bg);
+   TextView label=h.label((selected?"✓ ":"")+name,15,t.fg);
+   label.setGravity(19);label.setPadding(h.dp(10),0,h.dp(4),0);
+   h.flex(row,label);
+   if(themes){
+    h.flex(row,new Sample(h,t));
+    row.addView(new android.view.View(h),h.dp(8),h.dp(32));
+    row.getChildAt(2).setBackgroundColor(t.accent);
+   }else if(l!=Landscape.NONE)h.flex(row,new Landscape.Banner(h,l,t));
+   row.setSelected(selected);row.setFocusable(true);row.setContentDescription(name);
+   row.setOnClickListener(v->{chosen=t;scene=l;refreshPreview();gallery.dismiss();});
+   h.fill(list,row,themes?60:56);
+   android.view.View line=new android.view.View(h);line.setBackgroundColor(colors.line);h.fill(list,line,1);
+  }
+  h.fill(page,h.button("CANCEL",false,gallery::cancel),50);
+  gallery.setContentView(page);gallery.show();
+  gallery.getWindow().setLayout(h.dp(Math.min(430,h.width()-16)),-2);
+  int selected=themes?chosen.ordinal():scene.ordinal();
+  sc.post(()->sc.scrollTo(0,Math.max(0,list.getChildAt(2*selected).getTop()-h.dp(70))));
+ }
+ @Override protected void onStop(){if(gallery!=null)gallery.dismiss();super.onStop();}
+
  DisplayPanel(Main h){
   super(h,h.colors.dialog);colors=h.colors;
   LinearLayout panel=h.column(),items=h.column();
@@ -20,28 +82,14 @@ final class DisplayPanel extends Dialog {
   h.fill(panel,h.label("DISPLAY  /  SETTINGS",20,colors.accent),44);
   ScrollView scroll=new ScrollView(h);scroll.addView(items);
   panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
-  h.fill(items,h.label("THEME",15,colors.secondary),34);
-  RadioGroup themes=new RadioGroup(getContext());
-  themes.setOrientation(LinearLayout.HORIZONTAL);
-  for(Palette choice:Palette.values()){
-   RadioButton chip=new RadioButton(getContext());
-   chip.setId(200+choice.ordinal());chip.setButtonDrawable(null);chip.setGravity(17);
-   chip.setText(choice.label);chip.setTextColor(choice.fg);chip.setTypeface(Typeface.MONOSPACE,1);
-   chip.setPadding(0,0,0,0);chip.setMaxLines(1);
-   chip.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,2);
-   android.graphics.drawable.GradientDrawable sample=new android.graphics.drawable.GradientDrawable();
-   sample.setColor(choice.panel);sample.setCornerRadius(h.dp(choice.radius));
-   sample.setStroke(h.dp(2),choice.accent);
-   android.graphics.drawable.GradientDrawable idle=new android.graphics.drawable.GradientDrawable();
-   idle.setColor(choice.panel);idle.setCornerRadius(h.dp(choice.radius));idle.setStroke(h.dp(1),choice.line);
-   android.graphics.drawable.StateListDrawable state=new android.graphics.drawable.StateListDrawable();
-   state.addState(new int[]{android.R.attr.state_checked},sample);
-   state.addState(new int[]{},idle);chip.setBackground(state);
-   RadioGroup.LayoutParams lp=new RadioGroup.LayoutParams(0,-1,1);lp.setMargins(h.dp(2),0,h.dp(2),0);
-   themes.addView(chip,lp);
-  }
-  themes.check(200+colors.ordinal());
-  h.fill(items,themes,50);
+  host=h;chosen=colors;scene=Landscape.current(h);
+  preview=h.column();
+  themeButton=h.button("",false,()->choose(true));
+  sceneButton=h.button("",false,()->choose(false));
+  refreshPreview();
+  h.fill(items,preview,104);
+  h.fill(items,themeButton,50);
+  h.fill(items,sceneButton,50);
   h.fill(items,h.label("CLOCK FACE",15,colors.secondary),34);
   RadioGroup group=new RadioGroup(getContext());
   for(int i=0;i<FACES.length;i++){
@@ -67,7 +115,7 @@ final class DisplayPanel extends Dialog {
   h.flex(bar,h.button("APPLY",true,()->{
    SharedPreferences.Editor e=h.p.edit().putInt("face",group.getCheckedRadioButtonId()-100);
    for(int i=0;i<KEYS.length;i++)e.putBoolean(KEYS[i],toggles[i].isChecked());
-   Palette chosen=Palette.values()[themes.getCheckedRadioButtonId()-200];
+   e.putString("landscape",scene.name());
    e.putString("theme",chosen.name()).apply();dismiss();
    if(chosen==colors){h.show();return;}
    ClockWidget.refresh(h);AlarmWidget.refresh(h);

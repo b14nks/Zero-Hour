@@ -22,7 +22,17 @@ For a manual install, [download ZeroHour.apk](https://github.com/b14nks/Zero-Hou
 
 ## Themes
 
-Tap the gear, choose **EVA-UI**, **Nothing** or **Paper**, then tap **Apply**. The selection stays on this device and updates both home-screen widgets. You can switch themes without changing your clock face, alarms or timers.
+Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap **Apply** to save both choices or **Cancel** to keep your current settings. Themes update all four tabs, dialogs, alerts and both widgets. Landscapes appear below the date on the Clock tab. They are drawn locally and require no location or network access.
+
+[Browse the theme and landscape gallery](previews/README.md)
+
+| Phosphor | Sakura | Gameboy |
+| --- | --- | --- |
+| ![Pine forest](previews/Phosphor.png) | ![Japanese torii gate](previews/Sakura.png) | ![Pixel-art castle](previews/Gameboy.png) |
+
+**Themes** include EVA-UI (default), Nothing, Paper, Frost, Phosphor, Amber, Blueprint, Sakura, Midnight, Monochrome, Solaris, Industrial, Ocean, Bonsai, Vapor, Oxide and Gameboy.
+
+**Landscapes** include Mountain sunset, City skyline, Pine forest, Ocean waves, Desert dunes, Japanese torii gate, Lunar surface, Synthwave grid and Pixel-art castle. None is the default.
 
 | EVA-UI (default) | Nothing | Paper |
 | --- | --- | --- |

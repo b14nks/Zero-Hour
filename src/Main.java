@@ -43,8 +43,7 @@ public class Main extends Activity {
  }
  protected void onCreate(Bundle state){
   colors=Palette.current(this);
-  if(colors==Palette.PAPER)setTheme(R.style.PaperApp);
-  else if(colors==Palette.NOTHING)setTheme(R.style.NothingApp);
+  if(colors.app!=0)setTheme(colors.app);
   super.onCreate(state);p=prefs(this);channel(this);
   if(state!=null)tab=state.getInt("tab");
   else if("alarms".equals(getIntent().getAction()))tab=1;
@@ -53,7 +52,7 @@ public class Main extends Activity {
    v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
   });
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|
-   (colors==Palette.PAPER?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
+   (colors.light()?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
   LinearLayout header=column();header.setPadding(dp(18),dp(8),dp(18),0);
   LinearLayout head=row();
   TextView name=label("ZEROHOUR /",21,colors.accent);
@@ -131,6 +130,10 @@ public class Main extends Activity {
    item.setSoundEffectsEnabled(p.getBoolean("effects",false));item.setSelected(on);item.setFocusable(true);item.setOnClickListener(v->{tab=k;show();((ScrollView)body.getParent()).scrollTo(0,0);});flex(nav,item);
   }
   date=label("",16,colors.secondary);fill(body,date,48);
+  if(tab==0){
+   Landscape scene=Landscape.current(this);
+   if(scene!=Landscape.NONE)fill(body,new Landscape.Banner(this,scene,colors),Math.min(102,(width()-36)/4));
+  }
   digits=label("",110,colors.fg);digits.setTypeface(Typeface.create("sans-serif-condensed",1));
   status=label("",14,colors.accent);
   if(tab==1)alarmScreen();

@@ -28,7 +28,7 @@ def save(name,data):
 def prepare(url):
     (root/'icons').mkdir(parents=True,exist_ok=True)
     (root/'icons/zerohour.png').write_bytes(icon())
-    apk='app.zerohour.android_9.apk'
+    apk='app.zerohour.android_10.apk'
     shutil.copyfile('ZeroHour.apk',root/apk)
     stamp=int(time.time()*1000)
     details=dict(name={'en-US':'ZeroHour'},description={'en-US':'Local clock, one-time and recurring alarms, stopwatch with laps and countdown timer.'},icon={'en-US':info('icons/zerohour.png')})
@@ -37,7 +37,7 @@ def prepare(url):
     meta=dict(**details,summary={'en-US':'Offline clock with four modes'},added=stamp,lastUpdated=stamp,preferredSigner=signer)
     perms=[dict(name='android.permission.'+s) for s in ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','RECEIVE_BOOT_COMPLETED','VIBRATE','USE_FULL_SCREEN_INTENT']]
     perms[1]['maxSdkVersion']=32
-    manifest=dict(versionName='2.2',versionCode=9,usesSdk=dict(minSdkVersion=26,targetSdkVersion=35),signer=dict(sha256=[signer]),usesPermission=perms)
+    manifest=dict(versionName='2.3',versionCode=10,usesSdk=dict(minSdkVersion=26,targetSdkVersion=35),signer=dict(sha256=[signer]),usesPermission=perms)
     version=dict(added=stamp,file=info(apk),manifest=manifest)
     package=dict(metadata=meta,versions={info(apk)['sha256']:version})
     save('index-v2.json',dict(repo=repo,packages={'app.zerohour.android':package}))
@@ -63,7 +63,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):self.serve(True)
     def serve(self,body):
         path=self.path.split('?')[0]
-        files=['entry.jar','entry.json','index-v2.json','icons/zerohour.png','app.zerohour.android_9.apk']
+        files=['entry.jar','entry.json','index-v2.json','icons/zerohour.png','app.zerohour.android_10.apk']
         if path not in ['/fdroid/repo/'+f for f in files]:
             self.send_error(404)
             return

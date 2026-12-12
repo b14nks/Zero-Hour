@@ -50,7 +50,7 @@ final class Console extends View {
   if(page==0)clock(c);
   else if(page==2)phase(c);
   else power(c);
-  if(scan)for(int y=1;y<height;y+=3)line(c,0,y,340,y,0x38000000,1);
+  if(scan||colors==Palette.PHOSPHOR)for(int y=1;y<height;y+=3)line(c,0,y,340,y,0x38000000,1);
  }
  void track(Canvas c,String name,int count,int max,int y){
   text(c,name,5,y+9,11,colors.fg,Paint.Align.LEFT);
@@ -91,7 +91,14 @@ final class Console extends View {
     b.setColor(color);
     if(colors==Palette.NOTHING){
      for(int j=0;j<4;j++)c.drawCircle(5+j*9,4-j*2.7f,3.6f,b);
-    }else c.drawRect(0,-4,38,4,b);
+    }else if(colors==Palette.GAMEBOY||colors==Palette.PHOSPHOR){
+     for(int j=0;j<5;j++)c.drawRect(j*8,-3,j*8+6,3,b);
+    }else if(colors==Palette.INDUSTRIAL||colors==Palette.OXIDE){
+     for(int j=0;j<4;j++)line(c,j*9,-5,j*9+5,5,color,5);
+    }else if(colors==Palette.BLUEPRINT){
+     b.setStyle(Paint.Style.STROKE);b.setStrokeWidth(1.5f);c.drawRect(1,-5,37,5,b);b.setStyle(Paint.Style.FILL);
+    }else if(colors.radius>7)c.drawRoundRect(0,-4,38,4,4,4,b);
+    else c.drawRect(0,-4,38,4,b);
     c.restore();
     if(row==9)text(c,""+(i+1),x+19,237,10,colors.muted,Paint.Align.CENTER);
     continue;
@@ -136,11 +143,14 @@ final class Console extends View {
  static final int[] MASK={63,6,91,79,102,109,125,7,127,111};
  void segments(Canvas c,String s,float cy,int color){
   if(colors!=Palette.EVA){ThemedDigits.draw(c,s,cy,color,colors,glow);return;}
+  digital(c,s,cy,color,b,path,glow);
+ }
+ static void digital(Canvas c,String s,float cy,int color,Paint b,Path path,boolean glow){
   float units=0;
   for(char ch:s.toCharArray())units+=Character.isDigit(ch)?48:16;
   float scale=Math.min(1.44f,332/units);
   c.save();c.translate(170-units*scale/2,cy);c.scale(scale,scale);
-  glow(color);
+  if(glow)b.setShadowLayer(6,0,0,(color&0xffffff)|0x66000000);
   for(char ch:s.toCharArray()){
    if(!Character.isDigit(ch)){
     b.setColor(color);
