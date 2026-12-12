@@ -17,7 +17,7 @@ public class Main extends Activity {
  final String[] names={"CLOCK","ALARM","STOPWATCH","TIMER"};
  SharedPreferences p;
  LinearLayout body,nav;
- TextView digits,date,status;
+ TextView digits,date,status,indicator,mode;
  Scope scope;
  int tab;
  Handler handler=new Handler(Looper.getMainLooper());
@@ -45,10 +45,28 @@ public class Main extends Activity {
   if(state!=null)tab=state.getInt("tab");
   LinearLayout root=column();root.setBackgroundColor(INK);
   root.setOnApplyWindowInsetsListener((v,i)->{
-   v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());return i;
+   v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
   });
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-  body=column();body.setPadding(dp(18),dp(8),dp(18),dp(12));
+  LinearLayout header=column();header.setPadding(dp(18),dp(8),dp(18),0);
+  LinearLayout head=row();
+  TextView name=label("ZERO HOUR /",21,ORANGE);
+  name.setHorizontallyScrolling(false);name.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+  flex(head,name);
+  indicator=new TextView(this);
+  indicator.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
+  indicator.setTextColor(ORANGE);
+  indicator.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+   Math.min(dp(26),android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,21,getResources().getDisplayMetrics())));
+  indicator.setMaxLines(1);indicator.setHorizontallyScrolling(false);
+  indicator.setGravity(Gravity.CENTER);indicator.setPadding(dp(5),0,dp(5),0);
+  int reserve=(int)Math.ceil(indicator.getPaint().measureText("00"))+dp(12);
+  head.addView(indicator,reserve,dp(43));
+  head.addView(new Mark(this,4,ORANGE),dp(width()<360?32:56),dp(20));
+  mode=label("",14,ORANGE);mode.setGravity(21);mode.setHorizontallyScrolling(false);flex(head,mode);
+  fill(header,head,43);View line=new View(this);line.setBackgroundColor(ORANGE);fill(header,line,2);
+  fill(root,header,53);
+  body=column();body.setPadding(dp(18),0,dp(18),dp(12));
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
   flex(root,scroll);nav=row();fill(root,nav,70);setContentView(root);show();
  }
@@ -73,11 +91,8 @@ public class Main extends Activity {
  }
  void show(){
   body.removeAllViews();nav.removeAllViews();scope=null;
-  LinearLayout head=row();
-  TextView name=label("ZERO HOUR / 0"+(tab+1),21,ORANGE);name.setGravity(19);flex(head,name);
-  head.addView(new Mark(this,4,ORANGE),dp(64),dp(20));
-  TextView mode=label(names[tab],14,ORANGE);mode.setGravity(21);flex(head,mode);
-  fill(body,head,43);View line=new View(this);line.setBackgroundColor(ORANGE);fill(body,line,2);
+  indicator.setText("0"+(tab+1));
+  mode.setText(names[tab]);
   for(int i=0;i<4;i++){
    int k=i;boolean on=i==tab;LinearLayout item=column();item.setBackgroundColor(on?ORANGE:PANEL);
    int color=on?INK:MUTED;fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
