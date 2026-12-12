@@ -34,7 +34,7 @@ Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap *
 
 **Landscapes** include Mountain sunset, City skyline, Pine forest, Ocean waves, Desert dunes, Japanese torii gate, Lunar surface, Synthwave grid and Pixel-art castle. None is the default.
 
-Choose a landscape and leave **Dynamic landscape** on to follow local time. Open **Sunrise / sunset** and choose **Use approximate location** or enter latitude and longitude manually. Tap **Set**, then **Apply**. ZeroHour stores coordinates rounded to two decimals locally and calculates sunrise and sunset offline as the seasons change. It never tracks you in the background. Update the location after travel. **Reset to fixed hours** followed by **Apply** clears your coordinates and restores the default 6 AM to 6 PM cycle. Clouds drift by day and stars twinkle at night. **Reduce motion** stops these effects while the sky still follows the clock. Turn **Dynamic landscape** off for the original still scene.
+Choose a landscape and leave **Dynamic landscape** on to follow local time. Open **Sunrise / sunset** and enter a U.S. city and state (Boston, MA or Boston, Massachusetts) or a ZIP code (02108). Tap **Find** and check the match. You can also choose **Use approximate location** or enter latitude and longitude manually. Tap **Set**, then **Apply**. ZeroHour stores coordinates rounded to two decimals locally and calculates sunrise and sunset offline as the seasons change. It never tracks you in the background. Update the location after travel. **Reset to fixed hours** followed by **Apply** clears your coordinates and restores the default 6 AM to 6 PM cycle. Clouds drift by day and stars twinkle at night. **Reduce motion** stops these effects while the sky still follows the clock. Turn **Dynamic landscape** off for the original still scene.
 
 ![Nine landscapes at dawn, noon, dusk and midnight from left to right](previews/cycle.png)
 
@@ -67,6 +67,9 @@ The timer shows remaining power, switches to amber at 25% and turns red at 10% o
 [Version 1.5](https://github.com/b14nks/Zero-Hour/releases/tag/v1.5) and [version 2.0](https://github.com/b14nks/Zero-Hour/releases/tag/v2.0) remain available as archives.
 
 ## Credits
+
+Offline U.S. postal lookup uses the [GeoNames postal directory](https://download.geonames.org/export/zip/US.zip) from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). ZeroHour filters postal entries, rounds coordinates, and combines ZIP centers by postal city and state. Coverage varies. Use a ZIP if a city alias is missing. To regenerate the included index, run `python places.py path/to/US.zip`.
+
 
 [Soham Waychal’s Evangelion UI (EVA-UI)](https://www.ff.bio/ui/evangelion) inspired the Synapse connectors, hexagonal fields, phase plots and countdown displays. The [Evangelion UI repository on GitHub](https://github.com/kernelzeroday/evangelion-ui) is a community mirror by kernelzeroday. ZeroHour implements its own Android controls and graphics.
 
