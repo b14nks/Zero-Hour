@@ -72,6 +72,10 @@ final class Console extends View {
   }
   c.translate(0,face==1?80:94);
   pair(c,"SYNAPSE CONNECTORS",String.format(Locale.US,"%02d / 60",s));
+  if(colors==Palette.NOTHING){
+   dotConnectors(c,s,t.getNano()/1e9f);
+   return;
+  }
   line(c,5,22,335,22,colors.accent,1);
   grid(c,32,232);
   float fraction=t.getNano()/1e9f;
@@ -89,9 +93,7 @@ final class Console extends View {
    c.save();c.translate(x,y);if(reverse){c.translate(38,0);c.scale(-1,1);}
    if(colors!=Palette.EVA){
     b.setColor(color);
-    if(colors==Palette.NOTHING){
-     for(int j=0;j<4;j++)c.drawCircle(5+j*9,4-j*2.7f,3.6f,b);
-    }else if(colors==Palette.GAMEBOY||colors==Palette.PHOSPHOR){
+    if(colors==Palette.GAMEBOY||colors==Palette.PHOSPHOR){
      for(int j=0;j<5;j++)c.drawRect(j*8,-3,j*8+6,3,b);
     }else if(colors==Palette.INDUSTRIAL||colors==Palette.OXIDE){
      for(int j=0;j<4;j++)line(c,j*9,-5,j*9+5,5,color,5);
@@ -108,6 +110,24 @@ final class Console extends View {
    if(i<s)glow(color);
    b.setColor(color);c.drawPath(path,b);b.clearShadowLayer();c.restore();
    if(row==9)text(c,""+(i+1),x+19,237,10,colors.muted,Paint.Align.CENTER);
+  }
+  if(jp)text(c,"神経接続",170,254,10,colors.muted,Paint.Align.CENTER);
+ }
+ // Six ten-second columns. Each five-dot group matches the digit matrix.
+ void dotConnectors(Canvas c,int second,float fraction){
+  float pulse=motion?.45f*(float)Math.sin(Math.PI*fraction):0;
+  for(int col=0;col<6;col++){
+   float x=30+56*col;
+   for(int row=0;row<10;row++){
+    int index=col*10+row;
+    boolean current=index==second;
+    b.setColor(current?colors.accent:index<second?colors.fg:colors.line);
+    float radius=current?3.55f+pulse:index<second?3.3f:2.45f;
+    if(current)glow(colors.accent);
+    for(int j=-2;j<=2;j++)c.drawCircle(x+j*9,40+row*18,radius,b);
+    if(current)b.clearShadowLayer();
+   }
+   text(c,Integer.toString((col+1)*10),x,230,11,colors.muted,Paint.Align.CENTER);
   }
   if(jp)text(c,"神経接続",170,254,10,colors.muted,Paint.Align.CENTER);
  }
