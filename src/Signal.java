@@ -36,26 +36,38 @@ public class Signal extends BroadcastReceiver {
   else if(id==1)manager(c).setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,pi);
   else manager(c).setAlarmClock(new AlarmManager.AlarmClockInfo(at,open(c)),pi);
   prefs(c).edit().putLong("due"+id,at).apply();
+  if(id!=1)AlarmWidget.refresh(c);
  }
  static Set<String> alarms(Context c){return new TreeSet<>(prefs(c).getStringSet("alarms",Collections.emptySet()));}
+ static Intent screen(Context c,int id){
+  return new Intent(c,Ring.class).putExtra("id",id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+ }
+ static boolean ringing(Context c,int id){
+  for(android.service.notification.StatusBarNotification n:notes(c).getActiveNotifications())
+   if(n.getId()==id)return true;
+  return false;
+ }
  static void alert(Context c,int id){
   channel(c);
+  PendingIntent screen=PendingIntent.getActivity(c,id,screen(c,id),FLAGS);
   Notification.Builder b=new Notification.Builder(c,AlarmTone.channel(c,id)).setSmallIcon(R.drawable.pulse)
    .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
    .setContentTitle(id==1?"Timer complete":"Zero Hour • Alarm")
    .setContentText(id==1?"Time is up":String.format(Locale.US,"%02d:%02d",(id-10)/60,(id-10)%60))
-   .setContentIntent(open(c)).setTimeoutAfter(300000)
+   .setContentIntent(screen).setTimeoutAfter(300000)
    .addAction(0,"Dismiss",action(c,id,"dismiss"));
   if(id!=1)b.addAction(0,"Snooze 5 min",action(c,id,"snooze"));
+  if(Build.VERSION.SDK_INT<34||notes(c).canUseFullScreenIntent())b.setFullScreenIntent(screen,true);
   Notification n=b.build();
   n.flags|=Notification.FLAG_INSISTENT;
   try{notes(c).notify(id,n);}
   catch(SecurityException unavailable){
-   if(CHANNEL.equals(n.getChannelId()))throw unavailable;
+   b.setFullScreenIntent(null,false);
    Notification fallback=b.setChannelId(CHANNEL).build();
    fallback.flags|=Notification.FLAG_INSISTENT;
    notes(c).notify(id,fallback);
   }
+  prefs(c).edit().putInt("alertId",id).putLong("alertEvent",SystemClock.elapsedRealtimeNanos()).apply();
  }
  public void onReceive(Context c,Intent i){
   String op=i.getAction();
@@ -71,6 +83,7 @@ public class Signal extends BroadcastReceiver {
     alert(c,id);
    }else{
     notes(c).cancel(id);
+    p.edit().putLong("dismissEvent",SystemClock.elapsedRealtimeNanos()).apply();
     if("snooze".equals(op)){
      p.edit().putBoolean("snooze"+id,true).apply();
      schedule(c,id,System.currentTimeMillis()+300000);

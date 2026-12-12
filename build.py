@@ -1,4 +1,4 @@
-import os, subprocess, zipfile, secrets, shutil, pathlib
+import os, subprocess, zipfile, secrets, shutil, pathlib, tempfile
 P=pathlib.Path
 os.chdir(P(__file__).parent)
 work=P('.work')
@@ -17,11 +17,13 @@ def key(name):
         run(jdk/'keytool.exe','-genkeypair','-keystore',file,'-storepass:file',password,'-alias',name,'-keyalg','RSA','-keysize',3072,'-validity',10000,'-dname','CN=Zero Hour '+name)
     return file,password
 if __name__=='__main__':
-    (work/'classes').mkdir(exist_ok=True)
     run(bt/'aapt2.exe','compile','--dir','res','-o',work/'resources.zip')
     run(bt/'aapt2.exe','link','-I',sdk,'--manifest','AndroidManifest.xml','-o',work/'base.apk',work/'resources.zip','--java',work)
-    run(jdk/'javac.exe','-encoding','UTF-8','-source','8','-target','8','-bootclasspath',str(sdk)+';'+str(bt/'core-lambda-stubs.jar'),'-d',work/'classes',*P('src').glob('*.java'),work/'app/pulseclock/android/R.java')
-    run(jdk/'java.exe','-Xmx512m','-cp',bt/'lib/d8.jar','com.android.tools.r8.D8','--min-api','26','--lib',sdk,'--output',work,*list((work/'classes').rglob('*.class')))
+    # Compile each release from scratch so removed views never enter the DEX.
+    with tempfile.TemporaryDirectory() as folder:
+        classes=P(folder)
+        run(jdk/'javac.exe','-encoding','UTF-8','-source','8','-target','8','-bootclasspath',str(sdk)+';'+str(bt/'core-lambda-stubs.jar'),'-d',classes,*P('src').glob('*.java'),work/'app/pulseclock/android/R.java')
+        run(jdk/'java.exe','-Xmx512m','-cp',bt/'lib/d8.jar','com.android.tools.r8.D8','--min-api','26','--lib',sdk,'--output',work,*list((classes).rglob('*.class')))
     with zipfile.ZipFile(work/'base.apk','a') as z:z.write(work/'classes.dex','classes.dex')
     run(bt/'zipalign.exe','-f','4',work/'base.apk',work/'aligned.apk')
     file,password=key('release')

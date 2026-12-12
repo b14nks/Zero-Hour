@@ -18,7 +18,8 @@ public class Main extends Activity {
  SharedPreferences p;
  LinearLayout body,nav;
  TextView digits,date,status,indicator,mode;
- Scope scope;
+ Console scope;
+ DisplayPanel settings;
  int tab;
  Handler handler=new Handler(Looper.getMainLooper());
  int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
@@ -29,12 +30,12 @@ public class Main extends Activity {
  void flex(LinearLayout l,View v){l.addView(v,new LinearLayout.LayoutParams(l.getOrientation()==1?-1:0,l.getOrientation()==1?0:-1,1));}
  TextView label(String text,float size,int color){
   TextView v=new TextView(this);v.setGravity(17);v.setTypeface(Typeface.MONOSPACE,1);v.setTextSize(size);
-  v.setTextColor(color);v.setText(text);v.setSingleLine();v.setIncludeFontPadding(false);
+  v.setTextColor(color);v.setText(text);v.setSingleLine();v.setHorizontallyScrolling(false);v.setIncludeFontPadding(false);
   v.setAutoSizeTextTypeUniformWithConfiguration(8,(int)size,1,2);return v;
  }
  TextView button(String title,boolean hot,Runnable run){
   TextView v=label(title,16,hot?INK:WHITE);v.setBackgroundColor(hot?ORANGE:PANEL);
-  v.setOnClickListener(x->run.run());v.setFocusable(true);return v;
+  v.setSoundEffectsEnabled(p.getBoolean("effects",false));v.setOnClickListener(x->run.run());v.setFocusable(true);return v;
  }
  void controls(String a,Runnable first,String b,Runnable second){
   LinearLayout bar=row();flex(bar,button(a,false,first));bar.addView(new View(this),dp(8),1);
@@ -43,6 +44,7 @@ public class Main extends Activity {
  protected void onCreate(Bundle state){
   super.onCreate(state);p=prefs(this);channel(this);
   if(state!=null)tab=state.getInt("tab");
+  else if("alarms".equals(getIntent().getAction()))tab=1;
   LinearLayout root=column();root.setBackgroundColor(INK);
   root.setOnApplyWindowInsetsListener((v,i)->{
    v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
@@ -63,12 +65,15 @@ public class Main extends Activity {
   indicator.setGravity(Gravity.CENTER);indicator.setPadding(dp(5),0,dp(5),0);
   int reserve=(int)Math.ceil(indicator.getPaint().measureText("00"))+dp(12);
   head.addView(indicator,reserve,dp(43));
-  head.addView(new Mark(this,4,ORANGE),dp(width()<360?32:56),dp(20));
+  TextView gear=button("⚙",false,()->settings=new DisplayPanel(this));
+  gear.setTextColor(ORANGE);gear.setBackgroundColor(INK);gear.setContentDescription("Display settings");
+  gear.setAutoSizeTextTypeUniformWithConfiguration(14,25,1,1);
+  head.addView(gear,dp(48),dp(48));
   mode=label("",14,ORANGE);mode.setGravity(21);
   mode.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(16),1,0);
   mode.setHorizontallyScrolling(false);flex(head,mode);
-  fill(header,head,43);View line=new View(this);line.setBackgroundColor(ORANGE);fill(header,line,2);
-  fill(root,header,53);
+  fill(header,head,48);View line=new View(this);line.setBackgroundColor(ORANGE);fill(header,line,2);
+  fill(root,header,58);
   body=column();body.setPadding(dp(18),0,dp(18),dp(12));
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
   flex(root,scroll);nav=row();fill(root,nav,70);setContentView(root);show();
@@ -76,14 +81,25 @@ public class Main extends Activity {
    editor=new AlarmEditor(this,state.getInt("minute"),state.getBoolean("first"),state);
  }
  protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);if(editor!=null)editor.store(b);}
- protected void onDestroy(){if(editor!=null){if(editor.sounds!=null)editor.sounds.dismiss();editor.dialog.dismiss();}super.onDestroy();}
+ protected void onDestroy(){if(settings!=null)settings.dismiss();if(editor!=null){if(editor.sounds!=null)editor.sounds.dismiss();editor.dialog.dismiss();}super.onDestroy();}
  protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
   if(request==AlarmEditor.PICK&&result==RESULT_OK&&data!=null&&editor!=null&&!editor.choosingTime)
    editor.result(data);
  }
- protected void onResume(){super.onResume();show();handler.post(tick);}
- protected void onPause(){handler.removeCallbacks(tick);if(editor!=null&&editor.sounds!=null)editor.sounds.stopPreview();super.onPause();}
+ @Override protected void onNewIntent(Intent i){
+  super.onNewIntent(i);if("alarms".equals(i.getAction())){tab=1;show();}
+ }
+ final SharedPreferences.OnSharedPreferenceChangeListener change=(prefs,key)->{
+  if("alertEvent".equals(key)){
+   int id=prefs.getInt("alertId",0);
+   if(Signal.ringing(this,id))startActivity(Signal.screen(this,id));
+   if(tab==1)handler.post(this::show);
+  }
+  if(key!=null&&(key.startsWith("due")||key.equals("dismissEvent"))&&tab==1)handler.post(this::show);
+ };
+ protected void onResume(){super.onResume();p.registerOnSharedPreferenceChangeListener(change);show();handler.post(tick);}
+ protected void onPause(){p.unregisterOnSharedPreferenceChangeListener(change);handler.removeCallbacks(tick);if(editor!=null&&editor.sounds!=null)editor.sounds.stopPreview();super.onPause();}
  boolean ready(){
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED){
    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);return false;
@@ -104,18 +120,21 @@ public class Main extends Activity {
   body.removeAllViews();nav.removeAllViews();scope=null;
   indicator.setText("0"+(tab+1));
   mode.setText(names[tab]);
+  if(tab==0)((ScrollView)body.getParent()).scrollTo(0,0);
   for(int i=0;i<4;i++){
    int k=i;boolean on=i==tab;LinearLayout item=column();item.setBackgroundColor(on?ORANGE:PANEL);
    int color=on?INK:MUTED;fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
-   item.setSelected(on);item.setFocusable(true);item.setOnClickListener(v->{tab=k;show();((ScrollView)body.getParent()).scrollTo(0,0);});flex(nav,item);
+   item.setSoundEffectsEnabled(p.getBoolean("effects",false));item.setSelected(on);item.setFocusable(true);item.setOnClickListener(v->{tab=k;show();((ScrollView)body.getParent()).scrollTo(0,0);});flex(nav,item);
   }
   date=label("",16,MINT);fill(body,date,48);
   digits=label("",110,WHITE);digits.setTypeface(Typeface.create("sans-serif-condensed",1));
   status=label("",14,ORANGE);
   if(tab==1)alarmScreen();
   else{
-   scope=new Scope(this);scope.setMinimumHeight(dp(180));flex(body,scope);
-   fill(body,digits,Math.min(122,width()/4));fill(body,status,42);
+   scope=new Console(this);
+   flex(body,scope);
+   if(tab==2)fill(body,digits,Math.min(104,width()/4));
+   fill(body,status,40);
    if(tab==0){
     TextView next=button("",false,()->{tab=1;show();});next.setTextColor(MINT);
     fill(body,next,50);next.setTag("next");
@@ -136,7 +155,10 @@ public class Main extends Activity {
   boolean running=get("since")!=0;
   String laps=p.getString("laps","");
   if(!laps.isEmpty()){
-   ScrollView list=new ScrollView(this);TextView v=new TextView(this);v.setTypeface(Typeface.MONOSPACE);v.setTextColor(MINT);v.setGravity(17);v.setText(laps);list.addView(v);fill(body,list,88);
+   ScrollView list=new ScrollView(this);TextView v=new TextView(this);v.setTypeface(Typeface.MONOSPACE);v.setTextColor(MINT);v.setGravity(17);StringBuilder splits=new StringBuilder();
+   long[] values=scope.laps.values;
+   for(int j=values.length-1;j>=0;j--)splits.append("#").append(j+1).append("   ").append(lap(values[j])).append(String.format(Locale.US,"   %+.2fs%n",(values[j]-scope.laps.mean)/1000));
+   v.setText(splits);list.addView(v);fill(body,list,88);
   }
   controls(running?"LAP":"RESET",()->{
    if(running)p.edit().putString("laps","#"+(get("count")+1)+"   "+lap(elapsed())+"\n"+laps).putLong("count",get("count")+1).apply();
@@ -157,7 +179,7 @@ public class Main extends Activity {
    LinearLayout presets=row();
    for(int m:new int[]{1,5,15,30})flex(presets,button(m+" MIN",false,()->duration(m*60000)));
    fill(body,presets,48);fill(body,new View(this),8);
-   digits.setOnClickListener(v->chooseDuration());
+   scope.setOnClickListener(v->chooseDuration());
   }
   controls(running||p.contains("left")?"RESET":"SET TIME",()->{
    if(!running&&!p.contains("left"))chooseDuration();
@@ -200,7 +222,9 @@ public class Main extends Activity {
  void alarmScreen(){
   listDate=LocalDate.now();
   Set<String> keys=alarms(this);
-  date.setText("ALARMS   /   "+keys.size());
+  java.util.Set<Integer> live=new HashSet<>();
+  for(android.service.notification.StatusBarNotification n:notes(this).getActiveNotifications())live.add(n.getId());
+  date.setText("FIELD MONITOR   /   "+keys.size()+(p.getBoolean("jp",true)?"   絶対領域":""));
   LinearLayout list=column();list.setGravity(48);
   if(keys.isEmpty()){
    fill(list,new Mark(this,1,ORANGE),130);fill(list,label("NO ALARMS SET",22,WHITE),50);
@@ -208,7 +232,8 @@ public class Main extends Activity {
   }
   for(String key:keys){
    int minute=Integer.parseInt(key),id=minute+10;long due=get("due"+id);
-   LinearLayout r=row();TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?WHITE:MUTED);
+   boolean ringing=live.contains(id);
+   LinearLayout r=new HexField(this,id,ringing);TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?WHITE:MUTED);
    LinearLayout edit=column();
    String repeat=Repeat.label(days(this,id));
    fill(edit,time,48);
@@ -217,7 +242,8 @@ public class Main extends Activity {
    edit.setFocusable(true);
    edit.setOnClickListener(v->{if(ready())repeatDialog(minute);});
    flex(r,edit);
-   r.addView(button(due==0?"OFF":when(due),due>0,()->{
+   r.addView(button(ringing?"RINGING":due==0?"OFF":p.getBoolean("snooze"+id,false)?"SNOOZED":when(due),due>0,()->{
+    if(ringing){startActivity(Signal.screen(this,id));return;}
     if(due==0&&!ready())return;
     notes(this).cancel(id);arm(this,id,due==0);show();
    }),dp(106),dp(48));
@@ -225,7 +251,8 @@ public class Main extends Activity {
     arm(this,id,false);notes(this).cancel(id);keys.remove(key);
     p.edit().remove("days"+id).remove(AlarmTone.key(minute)).putStringSet("alarms",keys).apply();show();
    }),dp(48),dp(48));r.getChildAt(2).setContentDescription("Delete "+time.getText());
-   fill(list,r,88);
+   if(ringing||p.getBoolean("snooze"+id,false))r.getChildAt(1).setBackgroundColor(ringing?RED:MINT);
+   fill(list,r,96);
   }
   ScrollView sc=new ScrollView(this);sc.addView(list);sc.setMinimumHeight(dp(240));flex(body,sc);
   if(!keys.isEmpty())fill(body,label("Tap a time for sound and repeat days",13,MUTED),34);
@@ -243,11 +270,12 @@ public class Main extends Activity {
   return d.format(DateTimeFormatter.ofPattern("EEE d",Locale.US)).toUpperCase(Locale.US);
  }
  boolean active;
- String alarmState;
+
  Runnable tick=new Runnable(){public void run(){
-  if((tab==1&&!LocalDate.now().equals(listDate))||active!=(get("due1")>0)||!Objects.equals(alarmState,summary()))show();
+  if((tab==1&&!LocalDate.now().equals(listDate))||active!=(get("due1")>0))show();
   else update();
-  handler.postDelayed(this,tab==2&&get("since")>0?30:250);
+  boolean fast=tab==2&&get("since")>0||tab==3&&active&&remaining()<60000&&p.getBoolean("hundredths",true);
+  handler.postDelayed(this,fast?32:tab==0&&scope.motion&&scope.face!=2?90:250);
  }};
  String summary(){
   long nearest=Long.MAX_VALUE;int count=0;
@@ -258,20 +286,20 @@ public class Main extends Activity {
   return count==0?"NO ALARMS  /  + ADD":"NEXT ALARM   "+when(nearest)+"   "+local(nearest).format(DateTimeFormatter.ofPattern("HH:mm"));
  }
  void update(){
-  active=get("due1")>0;alarmState=summary();
+  active=get("due1")>0;
   if(tab==1)return;
   ZonedDateTime t=ZonedDateTime.now();
   if(tab==0){
    date.setText(t.format(DateTimeFormatter.ofPattern("EEE   /   dd MMM yyyy",Locale.US)).toUpperCase(Locale.US));
-   digits.setText(t.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+   scope.setContentDescription(t.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
    status.setText("LOCAL   //   "+t.format(DateTimeFormatter.ofPattern("OOOO",Locale.US)));
-   ((TextView)body.findViewWithTag("next")).setText(alarmState);
+   ((TextView)body.findViewWithTag("next")).setText(summary());
   }else if(tab==2){
    date.setText(get("since")!=0?"●  RUNNING":elapsed()>0?"PAUSED":"READY");
    digits.setText(lap(elapsed()));status.setText("LAPS   /   "+get("count"));
   }else{
    date.setText(active?"●  COUNTDOWN":p.contains("left")?"PAUSED":"DURATION");
-   digits.setTextColor(active?RED:WHITE);digits.setText(fmt(remaining()+999));status.setText(active?"ENDS   /   "+local(get("end")).format(DateTimeFormatter.ofPattern("HH:mm:ss")):"HRS     MIN     SEC");
+   scope.setContentDescription("Timer "+fmt(remaining()+999));status.setText(active?"ENDS   /   "+local(get("end")).format(DateTimeFormatter.ofPattern("HH:mm:ss")):remaining()>3599000?"HRS     MIN     SEC":"MIN     SEC");
   }
   scope.invalidate();
  }
@@ -287,37 +315,6 @@ public class Main extends Activity {
    if(kind==1)c.drawLines(new float[]{-12,-6,-7,-11,12,-6,7,-11,-5,9,-8,12,5,9,8,12},b);
    if(kind==2){c.drawLine(-4,-12,4,-12,b);c.drawLine(0,-12,0,-8,b);c.drawLine(7,-5,10,-8,b);}
    c.translate(0,kind==0?0:2);c.drawCircle(0,0,kind==0?10:9,b);c.drawLine(0,-6,0,0,b);c.drawLine(0,0,5,2,b);
-  }
- }
- class Scope extends View{
-  Paint b=new Paint(1);
-  Scope(Context c){super(c);b.setTypeface(Typeface.MONOSPACE);b.setTextAlign(Paint.Align.CENTER);}
-  void hand(Canvas c,float angle,int length,int width,int color){
-   c.save();c.rotate(angle);b.setColor(color);b.setStrokeWidth(width);c.drawLine(0,14,0,-length,b);c.restore();
-  }
-  protected void onDraw(Canvas c){
-   c.translate(getWidth()/2f,getHeight()/2f);float scale=Math.min(getWidth(),getHeight())/330f;c.scale(scale,scale);
-   b.setStyle(Paint.Style.STROKE);b.setStrokeWidth(1);b.setColor(0xff263633);
-   for(int i=-140;i<=140;i+=20){
-    float edge=(float)Math.sqrt(144*144-i*i);c.drawLine(i,-edge,i,edge,b);c.drawLine(-edge,i,edge,i,b);
-   }
-   c.drawCircle(0,0,145,b);c.drawCircle(0,0,99,b);
-   LocalTime t=LocalTime.now();float sec=tab==0?t.getSecond():tab==2?elapsed()%60000/1000f:60f*remaining()/p.getLong("duration",300000);
-   for(int j=0;j<60;j++){
-    b.setColor(j<sec?(tab==2 && j>=sec-3?RED:ORANGE):0xff40322a);b.setStrokeWidth(9);c.drawLine(0,-158,0,-148,b);
-    b.setColor(j%5==0?WHITE:MUTED);b.setStrokeWidth(j%5==0?3:1);c.drawLine(0,-140,0,j%5==0?-129:-135,b);c.rotate(6);
-   }
-   b.setStyle(Paint.Style.FILL);b.setTextSize(15);b.setColor(WHITE);
-   for(int i=1;i<=12;i++){
-    double a=Math.PI*i/6;c.drawText(""+(tab==0?i:i*5),114*(float)Math.sin(a),5-114*(float)Math.cos(a),b);
-   }
-   if(tab==0){
-    hand(c,t.getHour()*30+t.getMinute()/2f,68,8,WHITE);hand(c,t.getMinute()*6+sec/10,96,5,MINT);
-   }else{
-    b.setTextSize(46);b.setColor(MINT);c.drawText(tab==2?String.format(Locale.US,"%02d",elapsed()/1000%60):Math.round(sec*100/60)+"%",0,16,b);
-    b.setTextSize(12);c.drawText(tab==2?"SECONDS":"REMAINING",0,44,b);
-   }
-   if(tab==0){hand(c,sec*6,132,2,RED);b.setColor(RED);c.drawCircle(0,0,7,b);b.setColor(INK);c.drawCircle(0,0,3,b);}
   }
  }
 }
