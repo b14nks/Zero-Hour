@@ -49,7 +49,7 @@ public final class Ring extends Activity {
   panel.addView(new Main.Mark(this,4,colors.alert),-1,dp(48));
   panel.addView(label(id==1?"TIMER COMPLETE":"ALARM ACTIVE",36,colors.alert),-1,dp(66));
   if(Signal.prefs(this).getBoolean("jp",true))panel.addView(label(id==1?"時間切れ":"警 報",22,colors.fg),-1,dp(38));
-  time=label("",76,colors.fg);panel.addView(time,-1,dp(128));
+  time=label("",76,colors.fg);if(colors.flatEva())ThemedDigits.styleTime(time);panel.addView(time,-1,dp(128));
   if(id!=1)control(panel,"SNOOZE   /   05:00","snooze",colors.panel);
   control(panel,"DISMISS","dismiss",colors.alert);
   panel.addView(new Main.Mark(this,4,colors.alert),-1,dp(48));

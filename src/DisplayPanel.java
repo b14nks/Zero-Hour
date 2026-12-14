@@ -17,6 +17,7 @@ final class DisplayPanel extends Dialog {
  Palette chosen;
  Landscape scene;
  final Switch dynamic;
+ Switch glowSwitch;
  Solar sun;
  SunPanel sunPanel;
  final TextView sunButton;
@@ -25,6 +26,7 @@ final class DisplayPanel extends Dialog {
  final TextView themeButton,sceneButton;
 
  void refreshPreview(){
+  if(glowSwitch!=null)glowSwitch.setVisibility(chosen.flatEva()?android.view.View.GONE:android.view.View.VISIBLE);
   sunButton.setText(sun==null?"Sunrise / sunset   •   Set location  ›":"Sunrise / sunset   •   Local  ›");
   sunButton.setVisibility(dynamic.isChecked()?0:8);
   themeButton.setText("Theme   /   "+chosen.label+"   ›");
@@ -117,6 +119,7 @@ final class DisplayPanel extends Dialog {
   Switch[] toggles=new Switch[KEYS.length];
   for(int i=0;i<KEYS.length;i++){
    Switch sw=toggles[i]=new Switch(getContext());sw.setText(LABELS[i]);
+   if("glow".equals(KEYS[i])){glowSwitch=sw;if(chosen.flatEva())sw.setVisibility(android.view.View.GONE);}
    sw.setTypeface(Typeface.MONOSPACE);sw.setTextColor(colors.fg);
    sw.setChecked(h.p.getBoolean(KEYS[i],i==0||i==4||i==6));h.fill(items,sw,52);
   }

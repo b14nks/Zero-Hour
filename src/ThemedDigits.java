@@ -9,6 +9,11 @@ final class ThemedDigits {
   {14,16,16,30,17,17,14},{31,1,2,4,8,8,8},{14,17,17,14,17,17,14},
   {14,17,17,15,1,1,14}
  };
+ static void styleTime(android.widget.TextView view){
+  view.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+  view.setFontFeatureSettings("tnum");
+  view.setLetterSpacing(-.022f);
+ }
  static void draw(Canvas canvas,String value,float cy,int color,Palette theme,boolean glow){
   Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);paint.setColor(color);
   if(glow)paint.setShadowLayer(5,0,0,(color&0xffffff)|0x55000000);
@@ -19,6 +24,11 @@ final class ThemedDigits {
    boolean heavy=theme==Palette.SOLARIS||theme==Palette.INDUSTRIAL||theme==Palette.OXIDE;
    String family=serif?"serif":heavy?"sans-serif-condensed":theme==Palette.MONOCHROME||theme==Palette.FROST?"sans-serif-light":"sans-serif";
    paint.setTypeface(Typeface.create(family,heavy?Typeface.BOLD:Typeface.NORMAL));
+   if(theme.flatEva()){
+    paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+    paint.setFontFeatureSettings("tnum");
+    paint.setLetterSpacing(-.022f);
+   }
    paint.setTextSize(90);paint.setTextAlign(Paint.Align.CENTER);
    if(stencil)paint.setLetterSpacing(.045f);
    paint.setTextSize(Math.min(92,90*324/paint.measureText(value)));

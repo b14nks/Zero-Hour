@@ -30,7 +30,7 @@ Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap *
 | --- | --- | --- |
 | ![Pine forest](previews/Phosphor.png) | ![Japanese torii gate](previews/Sakura.png) | ![Pixel-art castle](previews/Gameboy.png) |
 
-**Themes** include EVA-UI (default), Nothing, Paper, Frost, Phosphor, Amber, Blueprint, Sakura, Midnight, Monochrome, Solaris, Industrial, Ocean, Bonsai, Vapor, Oxide and Gameboy.
+**Themes** include EVA-UI (default), EVA-UI Modern, EVA-UI Mono, Nothing, Paper, Frost, Phosphor, Amber, Blueprint, Sakura, Midnight, Monochrome, Solaris, Industrial, Ocean, Bonsai, Vapor, Oxide and Gameboy.
 
 **Landscapes** include Mountain sunset, City skyline, Pine forest, Ocean waves, Desert dunes, Japanese torii gate, Lunar surface, Synthwave grid and Pixel-art castle. None is the default.
 
@@ -41,6 +41,8 @@ Choose a landscape and leave **Dynamic landscape** on to follow local time. Open
 | EVA-UI (default) | Nothing | Paper |
 | --- | --- | --- |
 | ![EVA-UI](Preview0.png) | ![Nothing](Nothing.png) | ![Paper](Paper.png) |
+
+EVA-UI Modern pairs amber controls with blue details. EVA-UI Mono uses grayscale throughout. Both use square panels and tabular sans-serif digits. They hide Subtle glow while preserving its saved value.
 
 Nothing uses dotted digits, rounded controls and a red accent. Paper uses a warm light background, olive accents and plain numerals. Both palettes follow [KRNL](https://github.com/b14nks/KRNL).
 

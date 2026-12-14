@@ -158,6 +158,15 @@ enum Landscape {
    horizon=mix(horizon,sun,twilight*.92);
    near=ink;mid=mix(ink,glint,.20+.23*light);
    far=mix(mid,horizon,.52);
+   if(theme.flatEva()){
+    // Keep the light disc legible against KRNL's dark sky, even at noon.
+    top=theme.bg;
+    horizon=mix(theme.panel,theme.line,light);
+    horizon=mix(horizon,sun,.30*twilight);
+    far=mix(theme.line,theme.muted,.24*twilight);
+    mid=mix(theme.line,theme.muted,.44+.56*light);
+    near=mix(theme.muted,theme.fg,.22+.78*light);
+   }
    sky=top;
    for(int y=0;y<60;y++){
     bands[y]=mix(top,horizon,Math.min(1,(y/4)*.125));
@@ -175,7 +184,7 @@ enum Landscape {
    if(light>0&&scene!=LUNAR&&scene!=SYNTH){
     for(int i=0;i<4;i++){
      int x=(frame/(2+i%2)+i*73)%290-45,y=4+i*5;
-     int cloud=mix(bands[y],bright,.58*light);
+     int cloud=mix(bands[y],bright,(theme.flatEva()?.18:.58)*light);
      box(x,y,27,2,cloud);box(x+8,y-2,12,2,cloud);box(x+30,y+1,6,1,cloud);
     }
    }

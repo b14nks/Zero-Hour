@@ -80,7 +80,7 @@ public class Main extends Activity {
   mode=label("",14,colors.accent);mode.setGravity(21);
   mode.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(16),1,0);
   mode.setHorizontallyScrolling(false);flex(head,mode);
-  fill(header,head,48);View line=new View(this);line.setBackgroundColor(colors.accent);fill(header,line,2);
+  fill(header,head,48);View line=new View(this);line.setBackgroundColor(colors.flatEva()?colors.line:colors.accent);fill(header,line,colors.flatEva()?1:2);
   fill(root,header,58);
   body=column();body.setPadding(dp(18),0,dp(18),dp(12));
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
@@ -143,6 +143,7 @@ public class Main extends Activity {
    int k=i;boolean on=i==tab;LinearLayout item=column();colors.surface(item,on?colors.accent:colors.panel);
    int color=on?colors.bg:colors.muted;fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
    item.setSoundEffectsEnabled(p.getBoolean("effects",false));item.setSelected(on);item.setFocusable(true);item.setOnClickListener(v->{tab=k;show();((ScrollView)body.getParent()).scrollTo(0,0);});flex(nav,item);
+   if(colors.flatEva()&&i>0)((LinearLayout.LayoutParams)item.getLayoutParams()).setMarginStart(dp(4));
   }
   date=label("",16,colors.secondary);fill(body,date,48);
   if(tab==0){
@@ -155,7 +156,8 @@ public class Main extends Activity {
    flex(body,scope);
    if(tab==2){
     digits=label("",110,colors.fg);
-    digits.setTypeface(Typeface.create("sans-serif-condensed",1));
+    if(colors.flatEva())ThemedDigits.styleTime(digits);
+    else digits.setTypeface(Typeface.create("sans-serif-condensed",1));
     fill(body,digits,Math.min(104,width()/4));
    }
    status=label("",14,colors.accent);
@@ -259,6 +261,7 @@ public class Main extends Activity {
    int minute=Integer.parseInt(key),id=minute+10;long due=get("due"+id);
    boolean ringing=live.contains(id);
    LinearLayout r=new HexField(this,id,ringing);TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?colors.fg:colors.muted);
+   if(colors.flatEva())ThemedDigits.styleTime(time);
    LinearLayout edit=column();
    String repeat=Repeat.label(days(this,id));
    fill(edit,time,48);

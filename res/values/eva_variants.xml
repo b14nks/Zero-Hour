@@ -1,0 +1,62 @@
+<resources>
+ <style name="EvaModernApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#d5b465</item>
+  <item name="android:colorControlActivated">#d5b465</item>
+  <item name="android:windowBackground">#09090b</item>
+  <item name="android:textColorPrimary">#fafafa</item>
+  <item name="android:textColorSecondary">#9f9fa9</item>
+  <item name="android:colorControlNormal">#9f9fa9</item>
+  <item name="android:colorBackground">#09090b</item>
+  <item name="android:alertDialogTheme">@style/EvaModernAlert</item>
+ </style>
+ <style name="EvaModernPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#d5b465</item>
+  <item name="android:colorControlActivated">#d5b465</item>
+  <item name="android:windowBackground">#18181b</item>
+  <item name="android:textColorPrimary">#fafafa</item>
+  <item name="android:textColorSecondary">#9f9fa9</item>
+  <item name="android:colorControlNormal">#9f9fa9</item>
+  <item name="android:colorBackground">#09090b</item>
+  <item name="android:windowElevation">0dp</item>
+ </style>
+ <style name="EvaModernAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#d5b465</item>
+  <item name="android:colorControlActivated">#d5b465</item>
+  <item name="android:windowBackground">#18181b</item>
+  <item name="android:textColorPrimary">#fafafa</item>
+  <item name="android:textColorSecondary">#9f9fa9</item>
+  <item name="android:colorControlNormal">#9f9fa9</item>
+  <item name="android:colorBackground">#09090b</item>
+  <item name="android:windowElevation">0dp</item>
+ </style>
+ <style name="EvaMonoApp" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:colorAccent">#e9e9e9</item>
+  <item name="android:colorControlActivated">#e9e9e9</item>
+  <item name="android:windowBackground">#0a0a0a</item>
+  <item name="android:textColorPrimary">#ffffff</item>
+  <item name="android:textColorSecondary">#a1a1a1</item>
+  <item name="android:colorControlNormal">#a1a1a1</item>
+  <item name="android:colorBackground">#0a0a0a</item>
+  <item name="android:alertDialogTheme">@style/EvaMonoAlert</item>
+ </style>
+ <style name="EvaMonoPanel" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+  <item name="android:colorAccent">#e9e9e9</item>
+  <item name="android:colorControlActivated">#e9e9e9</item>
+  <item name="android:windowBackground">#171717</item>
+  <item name="android:textColorPrimary">#ffffff</item>
+  <item name="android:textColorSecondary">#a1a1a1</item>
+  <item name="android:colorControlNormal">#a1a1a1</item>
+  <item name="android:colorBackground">#0a0a0a</item>
+  <item name="android:windowElevation">0dp</item>
+ </style>
+ <style name="EvaMonoAlert" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#e9e9e9</item>
+  <item name="android:colorControlActivated">#e9e9e9</item>
+  <item name="android:windowBackground">#171717</item>
+  <item name="android:textColorPrimary">#ffffff</item>
+  <item name="android:textColorSecondary">#a1a1a1</item>
+  <item name="android:colorControlNormal">#a1a1a1</item>
+  <item name="android:colorBackground">#0a0a0a</item>
+  <item name="android:windowElevation">0dp</item>
+ </style>
+</resources>

@@ -19,7 +19,7 @@ final class Console extends View {
  Console(Main host){
   super(host);colors=host.colors;h=host;page=h.tab;face=h.p.getInt("face",0);
   laps=page==2?new LapStats(h.p.getString("laps","")):null;
-  scan=h.p.getBoolean("scan",false);glow=h.p.getBoolean("glow",false);
+  scan=h.p.getBoolean("scan",false);glow=!colors.flatEva()&&h.p.getBoolean("glow",false);
   jp=h.p.getBoolean("jp",true);motion=motion(h.p);
   b.setTypeface(Typeface.create(Typeface.MONOSPACE,1));
   setMinimumHeight(h.dp(page==2?236:page==3?250:face==2?150:292));
@@ -76,8 +76,8 @@ final class Console extends View {
    dotConnectors(c,s,t.getNano()/1e9f);
    return;
   }
-  line(c,5,22,335,22,colors.accent,1);
-  grid(c,32,232);
+  line(c,5,22,335,22,colors.flatEva()?colors.line:colors.accent,1);
+  if(!colors.flatEva())grid(c,32,232);
   float fraction=t.getNano()/1e9f;
   for(int i=0;i<60;i++){
    int col=i/10,row=i%10;
@@ -87,6 +87,11 @@ final class Console extends View {
    boolean sweep=motion&&s==0&&fraction<.7f;
    int color=sweep?(fraction*90>i?colors.line:active):i<s?active:colors.line;
    if(motion&&i==s&&fraction>.75)color=colors==Palette.EVA?0xff785138:colors.muted;
+   if(colors.flatEva()){
+    b.setColor(color);c.drawRect(x,y-4,x+38,y+4,b);
+    if(row==9)text(c,""+(i+1),x+19,237,10,colors.muted,Paint.Align.CENTER);
+    continue;
+   }
    line(c,x-5,y,x+43,y,colors.trace,1);
    line(c,x-5,y,x-5,y+9,colors.trace,1);
    line(c,x+43,y,x+43,y-9,colors.trace,1);

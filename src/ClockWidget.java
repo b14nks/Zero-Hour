@@ -13,8 +13,8 @@ public final class ClockWidget extends AppWidgetProvider {
   if(ids.length>0)new ClockWidget().onUpdate(c,m,ids);
  }
  @Override public void onUpdate(Context context,AppWidgetManager manager,int[] ids){
-  RemoteViews clock=new RemoteViews(context.getPackageName(),R.layout.clock_widget);
   Palette colors=Palette.current(context);
+  RemoteViews clock=new RemoteViews(context.getPackageName(),colors.flatEva()?R.layout.flat_clock_widget:R.layout.clock_widget);
   clock.setInt(R.id.widget_root,"setBackgroundResource",colors.frame);
   clock.setInt(R.id.widget_stripe,"setBackgroundColor",colors.accent);
   clock.setTextColor(R.id.widget_time,colors.fg);

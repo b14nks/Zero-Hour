@@ -40,7 +40,11 @@ enum Palette {
  OXIDE("Oxide",0xff241913,0xff3b2921,0xfff4dec0,0xffd3b292,0xffef905d,0xffe5c498,
      0xffff795e,0xffffc065,0xff504237,0xff342820,0xff5e5043,2,R.style.OxidePanel,R.drawable.oxide_frame,R.style.OxideApp),
  GAMEBOY("Gameboy",0xff9bbc0f,0xff8bac0f,0xff0f380f,0xff306230,0xff0f380f,0xff306230,
-     0xff0f380f,0xff306230,0xff8bac0f,0xff9bbc0f,0xff8bac0f,0,R.style.GameboyPanel,R.drawable.gameboy_frame,R.style.GameboyApp);
+     0xff0f380f,0xff306230,0xff8bac0f,0xff9bbc0f,0xff8bac0f,0,R.style.GameboyPanel,R.drawable.gameboy_frame,R.style.GameboyApp),
+ EVA_MODERN("EVA-UI Modern",0xff09090b,0xff18181b,0xfffafafa,0xff9f9fa9,0xffd5b465,0xff8f9bdc,
+     0xffe8441f,0xffd5b465,0xff27272a,0xff18181b,0xff27272a,0,R.style.EvaModernPanel,R.drawable.eva_modern_frame,R.style.EvaModernApp),
+ EVA_MONO("EVA-UI Mono",0xff0a0a0a,0xff171717,0xffffffff,0xffa1a1a1,0xffe9e9e9,0xffb4b4b4,
+     0xffffffff,0xffe9e9e9,0xff262626,0xff171717,0xff262626,0,R.style.EvaMonoPanel,R.drawable.eva_mono_frame,R.style.EvaMonoApp);
 
  final String label;
  final int bg,panel,fg,muted,accent,secondary,alert,warning,line,grid,trace,radius,dialog,frame,app;
@@ -50,6 +54,7 @@ enum Palette {
   this.accent=accent;this.secondary=secondary;this.alert=alert;this.warning=warning;
   this.line=line;this.grid=grid;this.trace=trace;this.radius=radius;this.dialog=dialog;this.frame=frame;this.app=app;
  }
+ boolean flatEva(){return this==EVA_MODERN||this==EVA_MONO;}
  boolean light(){return android.graphics.Color.luminance(bg)>.35f;}
  static Palette current(Context c){
   String key=Signal.prefs(c).getString("theme","EVA");
