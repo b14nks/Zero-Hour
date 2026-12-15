@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.zerohour.android" android:versionCode="17" android:versionName="2.10">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.zerohour.android" android:versionCode="18" android:versionName="2.11">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
@@ -8,6 +8,7 @@
  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
  <uses-feature android:name="android.hardware.location" android:required="false"/>
+ <queries><package android:name="app.krnl.home"/></queries>
  <application android:label="ZeroHour" android:icon="@drawable/zerohour" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
   <activity android:name=".Main" android:exported="true" android:launchMode="singleTop">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -20,6 +21,8 @@
    </intent-filter>
   </activity>
   <activity android:name=".Ring" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="app.zerohour.android.ring" android:showWhenLocked="true" android:turnScreenOn="true"/>
+  <receiver android:name=".KrnlThemeReceiver" android:enabled="false" android:exported="true"
+   android:permission="app.krnl.home.permission.SHARE_THEME"/>
   <receiver android:name=".AlarmWidget" android:exported="false" android:label="ZeroHour • Next alarm">
    <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/alarm_widget_info"/>

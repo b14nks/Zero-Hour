@@ -16,7 +16,9 @@ final class DisplayPanel extends Dialog {
  final Main host;
  Palette chosen;
  Landscape scene;
- final Switch dynamic;
+ final Switch dynamic,follow;
+ Palette localChoice;
+ final TextView sharingHint;
  Switch glowSwitch;
  Solar sun;
  SunPanel sunPanel;
@@ -29,6 +31,7 @@ final class DisplayPanel extends Dialog {
   if(glowSwitch!=null)glowSwitch.setVisibility(chosen.flatEva()?android.view.View.GONE:android.view.View.VISIBLE);
   sunButton.setText(sun==null?"Sunrise / sunset   •   Set location  ›":"Sunrise / sunset   •   Local  ›");
   sunButton.setVisibility(dynamic.isChecked()?0:8);
+  sharingHint.setVisibility(follow.isChecked()?android.view.View.VISIBLE:android.view.View.GONE);
   themeButton.setText("Theme   /   "+chosen.label+"   ›");
   sceneButton.setText("Landscape   /   "+scene.label+"   ›");
   preview.removeAllViews();preview.setBackgroundColor(chosen.bg);
@@ -71,7 +74,10 @@ final class DisplayPanel extends Dialog {
     row.getChildAt(2).setBackgroundColor(t.accent);
    }else if(l!=Landscape.NONE)h.flex(row,new Landscape.Banner(h,l,t,dynamic.isChecked(),false,sun));
    row.setSelected(selected);row.setFocusable(true);row.setContentDescription(name);
-   row.setOnClickListener(v->{chosen=t;scene=l;refreshPreview();gallery.dismiss();});
+   row.setOnClickListener(v->{
+    if(themes){localChoice=t;follow.setChecked(false);chosen=t;}
+    scene=l;refreshPreview();gallery.dismiss();
+   });
    h.fill(list,row,themes?60:56);
    android.view.View line=new android.view.View(h);line.setBackgroundColor(colors.line);h.fill(list,line,1);
   }
@@ -91,6 +97,18 @@ final class DisplayPanel extends Dialog {
   ScrollView scroll=new ScrollView(h);scroll.addView(items);
   panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
   host=h;chosen=colors;scene=Landscape.current(h);
+  localChoice=Palette.local(h);
+  follow=new Switch(h);
+  follow.setText("Follow KRNL theme");
+  follow.setTextColor(colors.fg);follow.setTypeface(Typeface.MONOSPACE);
+  follow.setChecked(h.p.getBoolean(KrnlThemeReceiver.FOLLOW,false));
+  sharingHint=new TextView(h);
+  sharingHint.setTextColor(colors.muted);
+  sharingHint.setText("Tap Apply, then enable Share preset in KRNL → App connections → Zero Hour. Picking a theme here stops following.");
+  follow.setOnCheckedChangeListener((button,on)->{
+   chosen=on?Palette.current(h):localChoice;
+   refreshPreview();
+  });
   preview=h.column();
   themeButton=h.button("",false,()->choose(true));
   sceneButton=h.button("",false,()->choose(false));
@@ -103,7 +121,11 @@ final class DisplayPanel extends Dialog {
   dynamic.setOnCheckedChangeListener((button,on)->refreshPreview());
   refreshPreview();
   h.fill(items,preview,104);
-  h.fill(items,themeButton,50);
+  LinearLayout themes=h.column();
+  h.fill(themes,themeButton,50);
+  h.fill(themes,follow,48);
+  themes.addView(sharingHint,-1,-2);
+  items.addView(themes,-1,-2);
   h.fill(items,sceneButton,50);
   h.fill(items,dynamic,52);
   h.fill(items,sunButton,50);
@@ -136,8 +158,9 @@ final class DisplayPanel extends Dialog {
    if(sun==null)e.remove("sunLat").remove("sunLon");
    else e.putFloat("sunLat",(float)sun.lat).putFloat("sunLon",(float)sun.lon);
    e.putString("landscape",scene.name()).putBoolean("dynamic",dynamic.isChecked());
-   e.putString("theme",chosen.name()).apply();dismiss();
-   if(chosen==colors){h.show();return;}
+   KrnlThemeReceiver.configure(h,e,follow.isChecked());
+   e.putString("theme",localChoice.name()).apply();dismiss();
+   if(Palette.current(h)==colors){h.show();return;}
    ClockWidget.refresh(h);AlarmWidget.refresh(h);
    h.recreate();
   }));

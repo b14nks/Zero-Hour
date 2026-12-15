@@ -20,6 +20,15 @@ Obtainium tracks stable GitHub releases. If you already have the same version fr
 
 For a manual install, [download ZeroHour.apk](https://github.com/b14nks/Zero-Hour/releases/latest/download/ZeroHour.apk) or [view the latest release](https://github.com/b14nks/Zero-Hour/releases/latest).
 
+## Follow KRNL
+
+Update both [KRNL](https://github.com/b14nks/KRNL/releases/latest) and ZeroHour before enabling preset sharing. ZeroHour 2.11 adds support for this setting.
+
+1. In ZeroHour, open the gear, enable **Follow KRNL theme** and tap **Apply**.
+2. In the same Android profile, open **KRNL → Settings → App connections → Zero Hour** and enable **Share preset**.
+
+ZeroHour follows the last preset KRNL sends. All 19 built-in presets are supported. Custom colors, landscapes, location, alarms and timers stay separate. Previewing a launcher theme does not apply it. Turning off sharing in KRNL stops new updates. To restore your previous ZeroHour theme, switch off **Follow KRNL theme** and apply. Selecting a local theme and applying also stops following.
+
 ## Themes
 
 Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap **Apply** to save both choices or **Cancel** to keep your current settings. Themes update all four tabs, dialogs, alerts and both widgets. Landscapes appear below the date on the Clock tab. They are drawn locally. Location permission is optional.

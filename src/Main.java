@@ -102,6 +102,7 @@ public class Main extends Activity {
   else if("timers".equals(i.getAction())){tab=3;show();}
  }
  final SharedPreferences.OnSharedPreferenceChangeListener change=(prefs,key)->{
+  if(KrnlThemeReceiver.PRESET.equals(key))handler.post(this::refreshSharedTheme);
   if(key==null||key.startsWith("due")||"alarms".equals(key))alarmChanged=true;
   if("alertEvent".equals(key)){
    int id=prefs.getInt("alertId",0);
@@ -110,6 +111,14 @@ public class Main extends Activity {
   }
   if(key!=null&&(key.startsWith("due")||key.equals("dismissEvent"))&&tab==1)handler.post(this::show);
  };
+ // Wait for open editors to finish before recreating the activity with a new palette.
+ void refreshSharedTheme(){
+  if(!isFinishing()&&!isDestroyed()&&hasWindowFocus()&&Palette.current(this)!=colors)recreate();
+ }
+ @Override public void onWindowFocusChanged(boolean focused){
+  super.onWindowFocusChanged(focused);
+  if(focused&&p!=null)refreshSharedTheme();
+ }
  protected void onResume(){super.onResume();p.registerOnSharedPreferenceChangeListener(change);show();handler.post(tick);}
  protected void onPause(){if(settings!=null&&settings.sunPanel!=null)settings.sunPanel.stop();p.unregisterOnSharedPreferenceChangeListener(change);handler.removeCallbacks(tick);if(editor!=null&&editor.sounds!=null)editor.sounds.stopPreview();super.onPause();}
  boolean ready(){

@@ -57,6 +57,14 @@ enum Palette {
  boolean flatEva(){return this==EVA_MODERN||this==EVA_MONO;}
  boolean light(){return android.graphics.Color.luminance(bg)>.35f;}
  static Palette current(Context c){
+  android.content.SharedPreferences p=Signal.prefs(c);
+  if(p.getBoolean(KrnlThemeReceiver.FOLLOW,false)){
+   String shared=p.getString(KrnlThemeReceiver.PRESET,null);
+   for(Palette theme:values())if(theme.name().equals(shared))return theme;
+  }
+  return local(c);
+ }
+ static Palette local(Context c){
   String key=Signal.prefs(c).getString("theme","EVA");
   for(Palette theme:values())if(theme.name().equals(key))return theme;
   return EVA;
