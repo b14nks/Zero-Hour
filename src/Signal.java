@@ -30,6 +30,13 @@ public class Signal extends BroadcastReceiver {
   return PendingIntent.getBroadcast(c,id,new Intent(c,Signal.class).setAction(op).putExtra("id",id),FLAGS);
  }
  static PendingIntent open(Context c){return PendingIntent.getActivity(c,0,new Intent(c,Main.class),FLAGS);}
+ static void startTimer(Context c,long millis,boolean newDuration){
+  notes(c).cancel(1);
+  schedule(c,1,SystemClock.elapsedRealtime()+millis);
+  SharedPreferences.Editor edit=prefs(c).edit().putLong("end",System.currentTimeMillis()+millis).remove("left");
+  if(newDuration)edit.putLong("duration",millis);
+  edit.apply();
+ }
  static void schedule(Context c,int id,long at){
   PendingIntent pi=action(c,id,"ring");
   if(at==0)manager(c).cancel(pi);

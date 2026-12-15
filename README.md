@@ -99,6 +99,12 @@ The stopwatch records cumulative lap times. Tap Set time for a custom countdown.
 
 Grant notification and exact alarm access when prompted, then repeat the action. Alerts use Android alarm notifications with Dismiss and, for alarms, a five-minute Snooze. Check alarm volume, notification channel settings and Do Not Disturb with a short test before relying on them. Alerts time out after five minutes. Force-stopping the app prevents alarms. After reboot, scheduled alerts are restored after unlock. A running stopwatch stops at reboot.
 
+## KRNL clock commands
+
+With KRNL 1.15 or newer, type **alarm 7:30** for the next 07:30 or **timer 15m** for a 15-minute countdown. ZeroHour opens the corresponding tab. Allow notifications and alarm access before relying on alerts. If access is blocked, grant it and repeat the command.
+
+The Android entry point requires com.android.alarm.permission.SET_ALARM. It accepts a one-time hour and minute or a duration of 1–86,400 seconds. Repeating alarms, ringing or snoozed alarms, and running or paused timers are preserved. Reset a timer before starting a different one. The standard launcher entry point cannot schedule requests.
+
 ## Build on Windows
 
 Use Python 3.11+ and extract the following under .work, retaining their folder names.

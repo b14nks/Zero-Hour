@@ -52,6 +52,7 @@ public class Main extends Activity {
   super.onCreate(state);p=prefs(this);channel(this);
   if(state!=null)tab=state.getInt("tab");
   else if("alarms".equals(getIntent().getAction()))tab=1;
+  else if("timers".equals(getIntent().getAction()))tab=3;
   LinearLayout root=column();root.setBackgroundColor(colors.bg);
   root.setOnApplyWindowInsetsListener((v,i)->{
    v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
@@ -96,7 +97,9 @@ public class Main extends Activity {
    editor.result(data);
  }
  @Override protected void onNewIntent(Intent i){
-  super.onNewIntent(i);if("alarms".equals(i.getAction())){tab=1;show();}
+  super.onNewIntent(i);
+  if("alarms".equals(i.getAction())){tab=1;show();}
+  else if("timers".equals(i.getAction())){tab=3;show();}
  }
  final SharedPreferences.OnSharedPreferenceChangeListener change=(prefs,key)->{
   if(key==null||key.startsWith("due")||"alarms".equals(key))alarmChanged=true;
@@ -217,8 +220,7 @@ public class Main extends Activity {
     schedule(this,1,0);p.edit().putLong("left",Math.max(1000,left)).remove("end").apply();
    }else{
     if(!ready())return;
-    notes(this).cancel(1);schedule(this,1,now()+left);
-    p.edit().putLong("end",System.currentTimeMillis()+left).remove("left").apply();
+    startTimer(this,left,false);
    }
    show();
   });
