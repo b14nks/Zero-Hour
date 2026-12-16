@@ -55,9 +55,10 @@ final class AlarmEditor {
  }
  void action(LinearLayout target,String title,boolean hot,Runnable run){
   Button b=new Button(dialog.getContext());
-  b.setText(title);b.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
+  b.setText(title);b.setTypeface(colors.font(),Typeface.BOLD);
   b.setAutoSizeTextTypeUniformWithConfiguration(10,16,1,2);b.setMaxLines(1);
   b.setPadding(host.dp(3),0,host.dp(3),0);b.setTextColor(hot?colors.bg:colors.fg);
+  if(colors==Palette.AERO)b.setBackgroundTintList(null);
   colors.surface(b,hot?colors.accent:colors.panel);b.setOnClickListener(v->run.run());
   host.flex(target,b);
  }
@@ -81,7 +82,7 @@ final class AlarmEditor {
   for(int i=0;i<7;i++){
    int bit=1<<i;
    CheckBox day=new CheckBox(dialog.getContext());
-   day.setText(Repeat.DAYS[i]);day.setTextColor(colors.fg);day.setTypeface(Typeface.MONOSPACE);
+   day.setText(Repeat.DAYS[i]);day.setTextColor(colors.fg);day.setTypeface(colors.font());
    day.setChecked((mask&bit)!=0);
    day.setOnCheckedChangeListener((v,on)->mask=on?mask|bit:mask&~bit);
    h.fill(content,day,48);

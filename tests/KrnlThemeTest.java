@@ -58,9 +58,10 @@ public class KrnlThemeTest {
    receive(choice.label);
    assertEquals(choice,Palette.current(c));
   }
+  Palette beforeInvalid=Palette.current(c);
   for(String label:new String[]{null,"Unknown","Paper|#ffffff","EVA_MONO","amber",""})receive(label);
   new KrnlThemeReceiver().onReceive(c,new Intent("other").setComponent(receiver).putExtra("theme","Amber"));
-  assertEquals(Palette.EVA_MONO,Palette.current(c));
+  assertEquals(beforeInvalid,Palette.current(c));
   assertEquals("PAPER",prefs.getString("theme",""));
   assertEquals(Landscape.CITY,Landscape.current(c));
   assertEquals(123456L,prefs.getLong("due430",0));assertEquals(31,prefs.getInt("days430",0));
@@ -151,6 +152,23 @@ public class KrnlThemeTest {
    assertEquals(Palette.AMBER,Palette.current(c));
   }
   assertEquals(Landscape.FOREST,h.displayedScene);
+ }
+
+ @Test public void aeroSync(){
+  permission("app.krnl.home",PermissionInfo.PROTECTION_SIGNATURE);
+  follow(true);
+  receive("Frutiger Aero");
+  assertEquals(Palette.AERO,Palette.current(c));
+  assertEquals(Landscape.CITY,Landscape.current(c));
+  followLandscape(true);landscape("MOUNTAINS");
+  assertEquals(Landscape.MOUNTAINS,Landscape.current(c));
+  assertEquals(Palette.AERO,Palette.current(c));
+  follow(false);
+  assertEquals(Palette.PAPER,Palette.current(c));
+  assertEquals(Landscape.MOUNTAINS,Landscape.current(c));
+  followLandscape(false);
+  assertEquals(Landscape.CITY,Landscape.current(c));
+  assertEquals(123456L,prefs.getLong("due430",0));
  }
 
 }

@@ -34,7 +34,7 @@ public class Main extends Activity {
  void fill(LinearLayout l,View v,int height){l.addView(v,-1,dp(height));}
  void flex(LinearLayout l,View v){l.addView(v,new LinearLayout.LayoutParams(l.getOrientation()==1?-1:0,l.getOrientation()==1?0:-1,1));}
  TextView label(String text,float size,int color){
-  TextView v=new TextView(this);v.setGravity(17);v.setTypeface(Typeface.MONOSPACE,1);v.setTextSize(size);
+  TextView v=new TextView(this);v.setGravity(17);v.setTypeface(colors.font(),1);v.setTextSize(size);
   v.setTextColor(color);v.setText(text);v.setSingleLine();v.setHorizontallyScrolling(false);v.setIncludeFontPadding(false);
   v.setAutoSizeTextTypeUniformWithConfiguration(8,(int)size,1,2);return v;
  }
@@ -53,7 +53,7 @@ public class Main extends Activity {
   if(state!=null)tab=state.getInt("tab");
   else if("alarms".equals(getIntent().getAction()))tab=1;
   else if("timers".equals(getIntent().getAction()))tab=3;
-  LinearLayout root=column();root.setBackgroundColor(colors.bg);
+  LinearLayout root=column();if(colors==Palette.AERO)root.setBackground(new Aero.Sky());else root.setBackgroundColor(colors.bg);
   root.setOnApplyWindowInsetsListener((v,i)->{
    v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
   });
@@ -66,7 +66,7 @@ public class Main extends Activity {
   name.setHorizontallyScrolling(false);name.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
   flex(head,name);
   indicator=new TextView(this);
-  indicator.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
+  indicator.setTypeface(colors.font(),Typeface.BOLD);
   indicator.setTextColor(colors.accent);
   indicator.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
    Math.min(dp(26),android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,21,getResources().getDisplayMetrics())));
@@ -76,12 +76,14 @@ public class Main extends Activity {
   head.addView(indicator,reserve,dp(43));
   TextView gear=button("⚙",false,()->settings=new DisplayPanel(this));
   gear.setTextColor(colors.accent);gear.setBackgroundColor(colors.bg);gear.setContentDescription("Display settings");
+  if(colors==Palette.AERO){Aero.glass(gear,Aero.AQUA,24);gear.setTextColor(colors.fg);}
   gear.setAutoSizeTextTypeUniformWithConfiguration(14,25,1,1);
   head.addView(gear,dp(48),dp(48));
   mode=label("",14,colors.accent);mode.setGravity(21);
   mode.setAutoSizeTextTypeUniformWithConfiguration(dp(8),dp(16),1,0);
   mode.setHorizontallyScrolling(false);flex(head,mode);
-  fill(header,head,48);View line=new View(this);line.setBackgroundColor(colors.flatEva()?colors.line:colors.accent);fill(header,line,colors.flatEva()?1:2);
+  if(colors==Palette.AERO)head.setPadding(dp(4),0,dp(4),0);
+  fill(header,head,48);View line=new View(this);line.setBackgroundColor(colors.flatEva()?colors.line:colors.accent);if(colors!=Palette.AERO)fill(header,line,colors.flatEva()?1:2);
   fill(root,header,58);
   body=column();body.setPadding(dp(18),0,dp(18),dp(12));
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
@@ -157,14 +159,23 @@ public class Main extends Activity {
   if(tab==0)((ScrollView)body.getParent()).scrollTo(0,0);
   for(int i=0;i<4;i++){
    int k=i;boolean on=i==tab;LinearLayout item=column();colors.surface(item,on?colors.accent:colors.panel);
-   int color=on?colors.bg:colors.muted;fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
+   int color=on?colors.bg:colors.muted;
+   if(colors==Palette.AERO)color=on?Aero.GREEN:colors.fg;
+   fill(item,new Mark(this,i,color),34);fill(item,label(names[i],12,color),20);
    item.setSoundEffectsEnabled(p.getBoolean("effects",false));item.setSelected(on);item.setFocusable(true);item.setOnClickListener(v->{tab=k;show();((ScrollView)body.getParent()).scrollTo(0,0);});flex(nav,item);
-   if(colors.flatEva()&&i>0)((LinearLayout.LayoutParams)item.getLayoutParams()).setMarginStart(dp(4));
+   if((colors.flatEva()||colors==Palette.AERO)&&i>0)((LinearLayout.LayoutParams)item.getLayoutParams()).setMarginStart(dp(4));
   }
-  date=label("",16,colors.secondary);fill(body,date,48);
+  if(colors==Palette.AERO)nav.setPadding(dp(5),dp(4),dp(5),dp(4));
+  date=label("",16,colors==Palette.AERO?colors.fg:colors.secondary);fill(body,date,48);
   if(tab==0){
    Landscape scene=displayedScene=Landscape.current(this);
-   if(scene!=Landscape.NONE)fill(body,new Landscape.Banner(this,scene,colors),Math.min(102,(width()-36)/4));
+   if(scene!=Landscape.NONE){
+    Landscape.Banner banner=new Landscape.Banner(this,scene,colors);
+    int height=Math.min(102,(width()-36)/4);
+    if(colors==Palette.AERO&&scene==Landscape.MOUNTAINS&&width()>444)
+     body.addView(banner,dp(height*4),dp(height));
+    else fill(body,banner,height);
+   }
   }
   if(tab==1)alarmScreen();
   else{
@@ -172,8 +183,9 @@ public class Main extends Activity {
    flex(body,scope);
    if(tab==2){
     digits=label("",110,colors.fg);
-    if(colors.flatEva())ThemedDigits.styleTime(digits);
+    if(colors.flatEva()||colors==Palette.AERO)ThemedDigits.styleTime(digits);
     else digits.setTypeface(Typeface.create("sans-serif-condensed",1));
+    if(colors==Palette.AERO)digits.setTextColor(Aero.CLOCK);
     fill(body,digits,Math.min(104,width()/4));
    }
    status=label("",14,colors.accent);
@@ -198,7 +210,7 @@ public class Main extends Activity {
   boolean running=get("since")!=0;
   String laps=p.getString("laps","");
   if(!laps.isEmpty()){
-   ScrollView list=new ScrollView(this);TextView v=new TextView(this);v.setTypeface(Typeface.MONOSPACE);v.setTextColor(colors.secondary);v.setGravity(17);StringBuilder splits=new StringBuilder();
+   ScrollView list=new ScrollView(this);TextView v=new TextView(this);v.setTypeface(colors.font());v.setTextColor(colors.secondary);v.setGravity(17);StringBuilder splits=new StringBuilder();
    long[] values=scope.laps.values;
    for(int j=values.length-1;j>=0;j--)splits.append("#").append(j+1).append("   ").append(lap(values[j])).append(String.format(Locale.US,"   %+.2fs%n",(values[j]-scope.laps.mean)/1000));
    v.setText(splits);list.addView(v);fill(body,list,88);
@@ -276,7 +288,7 @@ public class Main extends Activity {
    int minute=Integer.parseInt(key),id=minute+10;long due=get("due"+id);
    boolean ringing=live.contains(id);
    LinearLayout r=new HexField(this,id,ringing);TextView time=label(LocalTime.of(minute/60,minute%60).toString(),42,due>0?colors.fg:colors.muted);
-   if(colors.flatEva())ThemedDigits.styleTime(time);
+   if(colors.flatEva()||colors==Palette.AERO)ThemedDigits.styleTime(time);
    LinearLayout edit=column();
    String repeat=Repeat.label(days(this,id));
    fill(edit,time,48);
@@ -295,6 +307,7 @@ public class Main extends Activity {
     p.edit().remove("days"+id).remove(AlarmTone.key(minute)).putStringSet("alarms",keys).apply();show();
    }),dp(48),dp(48));r.getChildAt(2).setContentDescription("Delete "+time.getText());
    if(ringing||p.getBoolean("snooze"+id,false))colors.surface(r.getChildAt(1),ringing?colors.alert:colors.secondary);
+   if(colors==Palette.AERO)colors.surface(r,colors.panel);
    fill(list,r,96);
   }
   ScrollView sc=new ScrollView(this);sc.addView(list);sc.setMinimumHeight(dp(240));flex(body,sc);

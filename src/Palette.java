@@ -44,7 +44,9 @@ enum Palette {
  EVA_MODERN("EVA-UI Modern",0xff09090b,0xff18181b,0xfffafafa,0xff9f9fa9,0xffd5b465,0xff8f9bdc,
      0xffe8441f,0xffd5b465,0xff27272a,0xff18181b,0xff27272a,0,R.style.EvaModernPanel,R.drawable.eva_modern_frame,R.style.EvaModernApp),
  EVA_MONO("EVA-UI Mono",0xff0a0a0a,0xff171717,0xffffffff,0xffa1a1a1,0xffe9e9e9,0xffb4b4b4,
-     0xffffffff,0xffe9e9e9,0xff262626,0xff171717,0xff262626,0,R.style.EvaMonoPanel,R.drawable.eva_mono_frame,R.style.EvaMonoApp);
+     0xffffffff,0xffe9e9e9,0xff262626,0xff171717,0xff262626,0,R.style.EvaMonoPanel,R.drawable.eva_mono_frame,R.style.EvaMonoApp),
+ AERO("Frutiger Aero",0xffd9f7ff,0xffeffdff,0xff063458,0xff305873,0xff005b99,0xff29610e,
+     0xffa5102c,0xff894100,0xff97c8db,0xffcce9f6,0xff97c8db,18,R.style.AeroPanel,R.drawable.aero_frame,R.style.AeroApp);
 
  final String label;
  final int bg,panel,fg,muted,accent,secondary,alert,warning,line,grid,trace,radius,dialog,frame,app;
@@ -54,6 +56,7 @@ enum Palette {
   this.accent=accent;this.secondary=secondary;this.alert=alert;this.warning=warning;
   this.line=line;this.grid=grid;this.trace=trace;this.radius=radius;this.dialog=dialog;this.frame=frame;this.app=app;
  }
+ android.graphics.Typeface font(){return this==AERO?android.graphics.Typeface.SANS_SERIF:android.graphics.Typeface.MONOSPACE;}
  boolean flatEva(){return this==EVA_MODERN||this==EVA_MONO;}
  boolean light(){return android.graphics.Color.luminance(bg)>.35f;}
  static Palette current(Context c){
@@ -70,6 +73,7 @@ enum Palette {
   return EVA;
  }
  void surface(View v,int color){
+  if(this==AERO){Aero.surface(v,color);return;}
   if(radius==0){v.setBackgroundColor(color);return;}
   GradientDrawable shape=new GradientDrawable();
   shape.setColor(color);shape.setCornerRadius(radius*v.getResources().getDisplayMetrics().density);

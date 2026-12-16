@@ -27,11 +27,15 @@ Theme sharing is available from ZeroHour 2.11. Landscape sharing requires ZeroHo
 1. In ZeroHour, open the gear, enable **Follow KRNL theme**, **Follow KRNL landscape**, or both, and tap **Apply**.
 2. In **KRNL → Settings → App connections → Zero Hour**, enable the corresponding **Share preset** or **Share landscape** switches.
 
-ZeroHour follows the last applied choice for each enabled setting. All 19 presets and nine scenes are supported. **None** hides the landscape. Previews, custom colors, weather, location, motion settings, alarms and timers stay separate. ZeroHour uses its own sunrise and sunset settings.
+ZeroHour follows the last applied choice for each enabled setting. All 20 presets and nine scenes are supported. **None** hides the landscape. Previews, custom colors, weather, location, motion settings, alarms and timers stay separate. ZeroHour uses its own sunrise and sunset settings.
 
 Turning off sharing in KRNL stops new updates. Turning off either switch in ZeroHour and tapping **Apply** restores the previous local choice. Choosing a local theme or landscape and applying stops following just that setting.
 
 ## Themes
+
+Choose **Frutiger Aero** and **Mountain sunset** for the lake and green hills. With Dynamic landscape enabled, the sun and moon follow ZeroHour’s daylight cycle. The moon uses an approximate lunar phase. [KRNL 1.22.1](https://github.com/b14nks/KRNL/releases/tag/v1.22.1) and later share these choices independently using the existing preset and landscape controls. [Preview the Aero clock](previews/Frutiger-Aero.png)
+
+![Frutiger Aero lake by day and night](previews/Aero-Landscape.png)
 
 Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap **Apply** to save both choices or **Cancel** to keep your current settings. Themes update all four tabs, dialogs, alerts and both widgets. Landscapes appear below the date on the Clock tab. They are drawn locally. Location permission is optional.
 
@@ -41,7 +45,7 @@ Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap *
 | --- | --- | --- |
 | ![Pine forest](previews/Phosphor.png) | ![Japanese torii gate](previews/Sakura.png) | ![Pixel-art castle](previews/Gameboy.png) |
 
-**Themes** include EVA-UI (default), EVA-UI Modern, EVA-UI Mono, Nothing, Paper, Frost, Phosphor, Amber, Blueprint, Sakura, Midnight, Monochrome, Solaris, Industrial, Ocean, Bonsai, Vapor, Oxide and Gameboy.
+**Themes** include EVA-UI (default), EVA-UI Modern, EVA-UI Mono, Nothing, Paper, Frost, Phosphor, Amber, Blueprint, Sakura, Midnight, Monochrome, Solaris, Industrial, Ocean, Bonsai, Vapor, Oxide, Gameboy and Frutiger Aero.
 
 **Landscapes** include Mountain sunset, City skyline, Pine forest, Ocean waves, Desert dunes, Japanese torii gate, Lunar surface, Synthwave grid and Pixel-art castle. None is the default.
 

@@ -21,7 +21,7 @@ public final class AlarmWidget extends AppWidgetProvider {
   boolean armed=id!=0;
   boolean snooze=armed&&p.getBoolean("snooze"+id,false);
   long nearest=p.getLong("due"+id,0);
-  RemoteViews v=new RemoteViews(c.getPackageName(),colors.flatEva()?R.layout.flat_alarm_widget:R.layout.alarm_widget);
+  RemoteViews v=new RemoteViews(c.getPackageName(),(colors.flatEva()||colors==Palette.AERO)?R.layout.flat_alarm_widget:R.layout.alarm_widget);
   v.setInt(R.id.alarm_root,"setBackgroundResource",colors.frame);
   v.setTextColor(R.id.next_time,colors.fg);
   v.setTextColor(R.id.state,colors.secondary);

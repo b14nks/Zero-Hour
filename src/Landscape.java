@@ -40,6 +40,14 @@ enum Landscape {
   final Landscape scene;
   final boolean dynamic, live;
   final Rect dest=new Rect();
+  final Path outline=new Path();
+  @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
+   super.onSizeChanged(w,h,oldW,oldH);
+   if(artist.theme==Palette.AERO){
+    float r=18*getResources().getDisplayMetrics().density;
+    outline.rewind();outline.addRoundRect(0,0,w,h,r,r,Path.Direction.CW);
+   }
+  }
   int lastMinute=-2,lastFrame=-1;
   Banner(Context c,Landscape scene,Palette theme){
    this(c,scene,theme,Signal.prefs(c).getBoolean("dynamic",true),true,savedSun(c));
@@ -47,7 +55,13 @@ enum Landscape {
   Banner(Context c,Landscape scene,Palette theme,boolean dynamic,boolean live,Solar point){
    super(c);sun=point;
    this.scene=scene;this.dynamic=dynamic;this.live=live;
-   artist=new Artist(theme);
+   boolean aero=theme==Palette.AERO;
+   artist=new Artist(theme,aero&&scene==MOUNTAINS?(live?4:2):1);
+   if(aero){
+    setBackgroundResource(R.drawable.aero_frame);
+    setClipToOutline(true);
+    setElevation(getResources().getDisplayMetrics().density*2);
+   }
    setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
   }
   final Runnable refresh=this::invalidate;
@@ -66,7 +80,7 @@ enum Landscape {
      if(epoch!=lastEpoch){phase=sun.phase(epoch);lastEpoch=epoch;}
      minute=phase;
     }
-    boolean move=live&&Console.motion(Signal.prefs(getContext()));
+    boolean move=live&&artist.scale==1&&Console.motion(Signal.prefs(getContext()));
     if(move)frame=seconds;
     if(live&&isShown()&&getWindowVisibility()==VISIBLE)
      postDelayed(refresh,move?1000:(60-seconds%60)*1000L);
@@ -76,13 +90,22 @@ enum Landscape {
     lastMinute=minute;lastFrame=frame;
    }
    dest.set(0,0,getWidth(),getHeight());
+   if(artist.theme==Palette.AERO){c.save();c.clipPath(outline);}
    c.drawBitmap(artist.bitmap,null,dest,null);
+   if(artist.theme==Palette.AERO){
+    c.restore();
+    Paint rim=artist.p;rim.setStyle(Paint.Style.STROKE);rim.setColor(Color.WHITE);
+    float d=getResources().getDisplayMetrics().density;
+    rim.setStrokeWidth(d);rim.setAntiAlias(true);c.drawRoundRect(d/2,d/2,getWidth()-d/2,getHeight()-d/2,18*d,18*d,rim);
+    rim.setStyle(Paint.Style.FILL);rim.setAntiAlias(false);
+   }
   }
  }
 
  static final class Artist {
-  final Bitmap bitmap=Bitmap.createBitmap(240,60,Bitmap.Config.ARGB_8888);
-  final Canvas c=new Canvas(bitmap);
+  final Bitmap bitmap;
+  final Canvas c;
+  final int scale;
   final Paint p=new Paint();
   final Random random=new Random(731);
   final Palette theme;
@@ -90,7 +113,11 @@ enum Landscape {
   int sky,far,mid,near,sun,glint;
   boolean night;
   int orb,step;
-  Artist(Palette t){
+  Artist(Palette t){this(t,1);}
+  Artist(Palette t,int scale){
+   this.scale=scale;
+   bitmap=Bitmap.createBitmap(240*scale,60*scale,Bitmap.Config.ARGB_8888);
+   c=new Canvas(bitmap);c.scale(scale,scale);
    theme=t;
    reset();
   }
@@ -215,6 +242,10 @@ enum Landscape {
   }
   Bitmap render(Landscape scene){return render(scene,-1,0);}
   Bitmap render(Landscape scene,int minute,int frame){
+   if(theme==Palette.AERO&&scene==MOUNTAINS){
+    Aero.mountains(c,minute,System.currentTimeMillis());
+    return bitmap;
+   }
    reset();random.setSeed(731);
    boolean dynamic=minute>=0&&scene!=NONE;
    if(dynamic){step=frame%37;skyAt(scene,minute,frame);}

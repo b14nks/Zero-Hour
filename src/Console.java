@@ -21,8 +21,9 @@ final class Console extends View {
   laps=page==2?new LapStats(h.p.getString("laps","")):null;
   scan=h.p.getBoolean("scan",false);glow=!colors.flatEva()&&h.p.getBoolean("glow",false);
   jp=h.p.getBoolean("jp",true);motion=motion(h.p);
-  b.setTypeface(Typeface.create(Typeface.MONOSPACE,1));
+  b.setTypeface(Typeface.create(colors.font(),1));
   setMinimumHeight(h.dp(page==2?236:page==3?250:face==2?150:292));
+  if(colors==Palette.AERO&&page!=0)colors.surface(this,colors.panel);
   if(glow)setLayerType(LAYER_TYPE_SOFTWARE,null);
  }
  static boolean motion(SharedPreferences p){
@@ -71,13 +72,19 @@ final class Console extends View {
    track(c,"HR",t.getHour(),24,6);track(c,"MN",t.getMinute(),60,42);
   }
   c.translate(0,face==1?80:94);
+  if(colors==Palette.AERO){
+   b.setColor(0xdff4fdff);c.drawRoundRect(0,-2,340,256,17,17,b);
+   b.setStyle(Paint.Style.STROKE);b.setStrokeWidth(1);b.setColor(Color.WHITE);
+   c.drawRoundRect(1,-1,339,255,17,17,b);b.setStyle(Paint.Style.FILL);
+   c.translate(8,6);c.scale(.953f,.95f);
+  }
   pair(c,"SYNAPSE CONNECTORS",String.format(Locale.US,"%02d / 60",s));
   if(colors==Palette.NOTHING){
    dotConnectors(c,s,t.getNano()/1e9f);
    return;
   }
   line(c,5,22,335,22,colors.flatEva()?colors.line:colors.accent,1);
-  if(!colors.flatEva())grid(c,32,232);
+  if(!colors.flatEva()&&colors!=Palette.AERO)grid(c,32,232);
   float fraction=t.getNano()/1e9f;
   for(int i=0;i<60;i++){
    int col=i/10,row=i%10;
@@ -87,6 +94,13 @@ final class Console extends View {
    boolean sweep=motion&&s==0&&fraction<.7f;
    int color=sweep?(fraction*90>i?colors.line:active):i<s?active:colors.line;
    if(motion&&i==s&&fraction>.75)color=colors==Palette.EVA?0xff785138:colors.muted;
+   if(colors==Palette.AERO){
+    b.setColor(color==colors.line?0xffb5dae8:color);
+    c.drawRoundRect(x,y-6,x+38,y+6,6,6,b);
+    b.setColor(0x85ffffff);c.drawRoundRect(x+2,y-5,x+36,y-1,3,3,b);
+    if(row==9)text(c,""+(i+1),x+19,237,10,colors.muted,Paint.Align.CENTER);
+    continue;
+   }
    if(colors.flatEva()){
     b.setColor(color);c.drawRect(x,y-4,x+38,y+4,b);
     if(row==9)text(c,""+(i+1),x+19,237,10,colors.muted,Paint.Align.CENTER);

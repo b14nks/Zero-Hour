@@ -1,0 +1,33 @@
+<resources>
+ <style name="AeroApp" parent="@android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:colorAccent">#005b99</item>
+  <item name="android:colorControlActivated">#005b99</item>
+  <item name="android:windowBackground">#d9f7ff</item>
+  <item name="android:textColorPrimary">#063458</item>
+  <item name="android:textColorSecondary">#305873</item>
+  <item name="android:colorControlNormal">#305873</item>
+  <item name="android:colorBackground">#d9f7ff</item>
+  <item name="android:windowLightStatusBar">true</item>
+  <item name="android:alertDialogTheme">@style/AeroAlert</item>
+ </style>
+ <style name="AeroPanel" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+  <item name="android:colorAccent">#005b99</item>
+  <item name="android:colorControlActivated">#005b99</item>
+  <item name="android:windowBackground">#effdff</item>
+  <item name="android:textColorPrimary">#063458</item>
+  <item name="android:textColorSecondary">#305873</item>
+  <item name="android:colorControlNormal">#305873</item>
+  <item name="android:colorBackground">#d9f7ff</item>
+  <item name="android:windowElevation">5dp</item>
+ </style>
+ <style name="AeroAlert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+  <item name="android:colorAccent">#005b99</item>
+  <item name="android:colorControlActivated">#005b99</item>
+  <item name="android:windowBackground">#effdff</item>
+  <item name="android:textColorPrimary">#063458</item>
+  <item name="android:textColorSecondary">#305873</item>
+  <item name="android:colorControlNormal">#305873</item>
+  <item name="android:colorBackground">#d9f7ff</item>
+  <item name="android:windowElevation">5dp</item>
+ </style>
+</resources>

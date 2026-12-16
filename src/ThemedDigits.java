@@ -24,7 +24,11 @@ final class ThemedDigits {
    boolean heavy=theme==Palette.SOLARIS||theme==Palette.INDUSTRIAL||theme==Palette.OXIDE;
    String family=serif?"serif":heavy?"sans-serif-condensed":theme==Palette.MONOCHROME||theme==Palette.FROST?"sans-serif-light":"sans-serif";
    paint.setTypeface(Typeface.create(family,heavy?Typeface.BOLD:Typeface.NORMAL));
-   if(theme.flatEva()){
+   if(theme==Palette.AERO&&color==theme.fg){
+    paint.setColor(Aero.CLOCK);
+    paint.setShadowLayer(2,0,1.5f,0xaaffffff);
+   }
+   if(theme.flatEva()||theme==Palette.AERO){
     paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
     paint.setFontFeatureSettings("tnum");
     paint.setLetterSpacing(-.022f);

@@ -64,8 +64,9 @@ final class DisplayPanel extends Dialog {
    boolean selected=themes?t==chosen:l==scene;
    String name=themes?t.label:l.label;
    LinearLayout row=h.row();
-   row.setBackgroundColor(t.bg);
+   if(t==Palette.AERO)row.setBackground(new Aero.Sky());else row.setBackgroundColor(t.bg);
    TextView label=h.label((selected?"✓ ":"")+name,15,t.fg);
+   if(t==Palette.AERO)label.setTypeface(t.font(),Typeface.BOLD);
    label.setGravity(19);label.setPadding(h.dp(10),0,h.dp(4),0);
    h.flex(row,label);
    if(themes){
@@ -102,7 +103,7 @@ final class DisplayPanel extends Dialog {
   localScene=Landscape.local(h);
   followScene=new Switch(h);
   followScene.setText("Follow KRNL landscape");
-  followScene.setTextColor(colors.fg);followScene.setTypeface(Typeface.MONOSPACE);
+  followScene.setTextColor(colors.fg);followScene.setTypeface(colors.font());
   followScene.setChecked(h.p.getBoolean(KrnlLandscapeReceiver.FOLLOW,false));
   followScene.setOnCheckedChangeListener((button,on)->{
    scene=on&&h.p.getBoolean(KrnlLandscapeReceiver.FOLLOW,false)?Landscape.current(h):localScene;
@@ -110,7 +111,7 @@ final class DisplayPanel extends Dialog {
   });
   follow=new Switch(h);
   follow.setText("Follow KRNL theme");
-  follow.setTextColor(colors.fg);follow.setTypeface(Typeface.MONOSPACE);
+  follow.setTextColor(colors.fg);follow.setTypeface(colors.font());
   follow.setChecked(h.p.getBoolean(KrnlThemeReceiver.FOLLOW,false));
   sharingHint=new TextView(h);
   sharingHint.setTextColor(colors.muted);
@@ -126,7 +127,7 @@ final class DisplayPanel extends Dialog {
   sunButton=h.button("",false,()->sunPanel=new SunPanel(this));
   dynamic=new Switch(h);
   dynamic.setText("Dynamic landscape");
-  dynamic.setTypeface(Typeface.MONOSPACE);dynamic.setTextColor(colors.fg);
+  dynamic.setTypeface(colors.font());dynamic.setTextColor(colors.fg);
   dynamic.setChecked(h.p.getBoolean("dynamic",true));
   dynamic.setOnCheckedChangeListener((button,on)->refreshPreview());
   refreshPreview();
@@ -146,7 +147,7 @@ final class DisplayPanel extends Dialog {
   RadioGroup group=new RadioGroup(getContext());
   for(int i=0;i<FACES.length;i++){
    RadioButton r=new RadioButton(getContext());r.setId(100+i);
-   r.setText(FACES[i]);r.setTypeface(Typeface.MONOSPACE);r.setTextColor(colors.fg);
+   r.setText(FACES[i]);r.setTypeface(colors.font());r.setTextColor(colors.fg);
    group.addView(r,-1,h.dp(48));
   }
   group.check(100+h.p.getInt("face",0));items.addView(group,-1,-2);
@@ -155,7 +156,7 @@ final class DisplayPanel extends Dialog {
   for(int i=0;i<KEYS.length;i++){
    Switch sw=toggles[i]=new Switch(getContext());sw.setText(LABELS[i]);
    if("glow".equals(KEYS[i])){glowSwitch=sw;if(chosen.flatEva())sw.setVisibility(android.view.View.GONE);}
-   sw.setTypeface(Typeface.MONOSPACE);sw.setTextColor(colors.fg);
+   sw.setTypeface(colors.font());sw.setTextColor(colors.fg);
    sw.setChecked(h.p.getBoolean(KEYS[i],i==0||i==4||i==6));h.fill(items,sw,52);
   }
   if(Build.VERSION.SDK_INT>=34){

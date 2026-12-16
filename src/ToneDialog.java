@@ -78,7 +78,7 @@ final class ToneDialog extends Dialog {
  void addTone(String uri,String label){
   if(rows.containsKey(uri))return;
   RadioButton row=new RadioButton(getContext());
-  row.setId(View.generateViewId());row.setTypeface(Typeface.MONOSPACE);
+  row.setId(View.generateViewId());row.setTypeface(colors.font());
   row.setText(label==null?"Alarm tone":label);row.setTextColor(colors.fg);
   row.setMinHeight(h.dp(52));row.setPadding(h.dp(8),h.dp(6),h.dp(4),h.dp(6));
   row.setOnClickListener(v->select(uri));
