@@ -80,7 +80,7 @@ enum Landscape {
      if(epoch!=lastEpoch){phase=sun.phase(epoch);lastEpoch=epoch;}
      minute=phase;
     }
-    boolean move=live&&artist.scale==1&&Console.motion(Signal.prefs(getContext()));
+    boolean move=live&&Console.motion(Signal.prefs(getContext()));
     if(move)frame=seconds;
     if(live&&isShown()&&getWindowVisibility()==VISIBLE)
      postDelayed(refresh,move?1000:(60-seconds%60)*1000L);
@@ -243,7 +243,8 @@ enum Landscape {
   Bitmap render(Landscape scene){return render(scene,-1,0);}
   Bitmap render(Landscape scene,int minute,int frame){
    if(theme==Palette.AERO&&scene==MOUNTAINS){
-    Aero.mountains(c,minute,System.currentTimeMillis());
+    // The glass scene owns its entire sky. Never overlay the pixel clouds.
+    Aero.mountains(c,minute,System.currentTimeMillis(),frame);
     return bitmap;
    }
    reset();random.setSeed(731);

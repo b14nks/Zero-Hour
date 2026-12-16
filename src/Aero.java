@@ -94,8 +94,8 @@ final class Aero {
  static void fill(Canvas c,Paint p,Path path,Shader shader){
   p.setColor(Color.WHITE);p.setShader(shader);c.drawPath(path,p);p.setShader(null);path.rewind();
  }
- static void mountains(Canvas c,int minute,long now){
-  if(minute<0)minute=628;
+ static void mountains(Canvas c,int minute,long now,int frame){
+  if(minute<0){minute=628;frame=0;}
   boolean night=minute<360||minute>=1080;
   double phase=((minute+360)%720)/720.0;
   float x=20+200*(float)phase,y=30-16*(float)Math.sin(Math.PI*phase);
@@ -130,8 +130,10 @@ final class Aero {
    for(int i=0;i<16;i++){c.rotate(22.5f);c.drawPath(a,p);}
    c.restore();a.rewind();
   }
+  // A 30-second drift on the banner's existing one-second tick.
+  float drift=2.5f*(float)Math.sin(Math.PI*(frame%30)/29);
   for(float[] cloud:new float[][]{{19,23,.86f},{59,28,.55f},{185,24,1.15f},{229,18,.6f}}){
-   c.save();c.translate(cloud[0],cloud[1]);c.scale(cloud[2],cloud[2]);
+   c.save();c.translate(cloud[0]+drift*cloud[2],cloud[1]);c.scale(cloud[2],cloud[2]);
    a.moveTo(-28,0);a.quadTo(-23,-4,-18,-3);a.quadTo(-15,-10,-8,-7);a.cubicTo(-5,-17,7,-17,9,-8);
    a.quadTo(17,-11,20,-4);a.quadTo(28,-5,31,0);
    fill(c,p,a,wash(-14,1,night?0xff76b5da:Color.WHITE,0x00e4ffff));c.restore();

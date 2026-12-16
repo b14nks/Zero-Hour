@@ -35,6 +35,8 @@ Turning off sharing in KRNL stops new updates. Turning off either switch in Zero
 
 Choose **Frutiger Aero** and **Mountain sunset** for the lake and green hills. With Dynamic landscape enabled, the sun and moon follow ZeroHour’s daylight cycle. The moon uses an approximate lunar phase. [KRNL 1.22.1](https://github.com/b14nks/KRNL/releases/tag/v1.22.1) and later share these choices independently using the existing preset and landscape controls. [Preview the Aero clock](previews/Frutiger-Aero.png)
 
+In 2.13.1, the clouds drift gently on the live mountain banner using the clock’s existing timer. Previews and reduced motion keep the sky still. The cloud effect works offline and uses no weather service.
+
 ![Frutiger Aero lake by day and night](previews/Aero-Landscape.png)
 
 Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap **Apply** to save both choices or **Cancel** to keep your current settings. Themes update all four tabs, dialogs, alerts and both widgets. Landscapes appear below the date on the Clock tab. They are drawn locally. Location permission is optional.
