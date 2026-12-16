@@ -47,7 +47,9 @@ Tap the gear and open **Theme** or **Landscape** to preview a combination. Tap *
 | --- | --- | --- |
 | ![Pine forest](previews/Phosphor.png) | ![Japanese torii gate](previews/Sakura.png) | ![Pixel-art castle](previews/Gameboy.png) |
 
-**Themes** include EVA-UI (default), EVA-UI Modern, EVA-UI Mono, Nothing, Paper, Frost, Phosphor, Amber, Blueprint, Sakura, Midnight, Monochrome, Solaris, Industrial, Ocean, Bonsai, Vapor, Oxide, Gameboy and Frutiger Aero.
+New installations follow Android with Paper in light mode and Monochrome in dark mode. Existing theme choices remain in place. Choose **Display → Theme → Follow device** and tap **Apply** to return to automatic switching. This turns off Follow KRNL theme and leaves landscape sharing alone.
+
+**Themes** include EVA-UI, EVA-UI Modern, EVA-UI Mono, Nothing, Paper, Frost, Phosphor, Amber, Blueprint, Sakura, Midnight, Monochrome, Solaris, Industrial, Ocean, Bonsai, Vapor, Oxide, Gameboy and Frutiger Aero.
 
 **Landscapes** include Mountain sunset, City skyline, Pine forest, Ocean waves, Desert dunes, Japanese torii gate, Lunar surface, Synthwave grid and Pixel-art castle. None is the default.
 
@@ -55,7 +57,7 @@ Choose a landscape and leave **Dynamic landscape** on to follow local time. Open
 
 ![Nine landscapes at dawn, noon, dusk and midnight from left to right](previews/cycle.png)
 
-| EVA-UI (default) | Nothing | Paper |
+| EVA-UI | Nothing | Paper |
 | --- | --- | --- |
 | ![EVA-UI](Preview0.png) | ![Nothing](Nothing.png) | ![Paper](Paper.png) |
 

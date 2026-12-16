@@ -18,6 +18,7 @@ final class DisplayPanel extends Dialog {
  Landscape scene,localScene;
  final Switch dynamic,follow,followScene;
  Palette localChoice;
+ boolean deviceTheme;
  final TextView sharingHint;
  Switch glowSwitch;
  Solar sun;
@@ -32,7 +33,7 @@ final class DisplayPanel extends Dialog {
   sunButton.setText(sun==null?"Sunrise / sunset   •   Set location  ›":"Sunrise / sunset   •   Local  ›");
   sunButton.setVisibility(dynamic.isChecked()?0:8);
   sharingHint.setVisibility((follow.isChecked()||followScene.isChecked())?android.view.View.VISIBLE:android.view.View.GONE);
-  themeButton.setText("Theme   /   "+chosen.label+"   ›");
+  themeButton.setText((deviceTheme&&!follow.isChecked()?"Device":"Theme")+"   /   "+chosen.label+"   ›");
   sceneButton.setText("Landscape   /   "+scene.label+"   ›");
   preview.removeAllViews();preview.setBackgroundColor(chosen.bg);
   if(scene!=Landscape.NONE)host.fill(preview,new Landscape.Banner(host,scene,chosen,dynamic.isChecked(),true,sun),52);
@@ -55,13 +56,22 @@ final class DisplayPanel extends Dialog {
   LinearLayout page=h.column(),list=h.column();
   page.setPadding(h.dp(10),0,h.dp(10),h.dp(8));
   h.fill(page,h.label(themes?"THEME":"LANDSCAPE",18,colors.accent),50);
+  if(themes){
+   TextView device=h.button("Follow device   /   Paper + Monochrome",false,()->{
+    deviceTheme=true;localChoice=Palette.device(h);follow.setChecked(false);chosen=localChoice;
+    refreshPreview();gallery.dismiss();
+   });
+   device.setSelected(deviceTheme&&!follow.isChecked());
+   device.setContentDescription("Follow device, Paper in light mode, Monochrome in dark mode");
+   h.fill(page,device,56);
+  }
   ScrollView sc=new ScrollView(h);sc.addView(list);
   page.addView(sc,new LinearLayout.LayoutParams(-1,-2,1));
   int count=themes?Palette.values().length:Landscape.values().length;
   for(int i=0;i<count;i++){
    Palette t=themes?Palette.values()[i]:chosen;
    Landscape l=themes?scene:Landscape.values()[i];
-   boolean selected=themes?t==chosen:l==scene;
+   boolean selected=themes?!deviceTheme&&!follow.isChecked()&&t==chosen:l==scene;
    String name=themes?t.label:l.label;
    LinearLayout row=h.row();
    if(t==Palette.AERO)row.setBackground(new Aero.Sky());else row.setBackgroundColor(t.bg);
@@ -76,7 +86,7 @@ final class DisplayPanel extends Dialog {
    }else if(l!=Landscape.NONE)h.flex(row,new Landscape.Banner(h,l,t,dynamic.isChecked(),false,sun));
    row.setSelected(selected);row.setFocusable(true);row.setContentDescription(name);
    row.setOnClickListener(v->{
-    if(themes){localChoice=t;follow.setChecked(false);chosen=t;}
+    if(themes){deviceTheme=false;localChoice=t;follow.setChecked(false);chosen=t;}
     else{localScene=l;followScene.setChecked(false);scene=l;}
     refreshPreview();gallery.dismiss();
    });
@@ -99,6 +109,7 @@ final class DisplayPanel extends Dialog {
   ScrollView scroll=new ScrollView(h);scroll.addView(items);
   panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
   host=h;chosen=colors;scene=Landscape.current(h);
+  deviceTheme=!h.p.contains("theme");
   localChoice=Palette.local(h);
   localScene=Landscape.local(h);
   followScene=new Switch(h);
@@ -174,7 +185,8 @@ final class DisplayPanel extends Dialog {
    KrnlLandscapeReceiver.configure(h,e,followScene.isChecked());
    e.putString("landscape",localScene.name()).putBoolean("dynamic",dynamic.isChecked());
    KrnlThemeReceiver.configure(h,e,follow.isChecked());
-   e.putString("theme",localChoice.name()).apply();dismiss();
+   if(deviceTheme)e.remove("theme");else e.putString("theme",localChoice.name());
+   e.apply();dismiss();
    if(Palette.current(h)==colors){h.show();return;}
    ClockWidget.refresh(h);AlarmWidget.refresh(h);
    h.recreate();

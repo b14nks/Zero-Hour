@@ -67,8 +67,13 @@ enum Palette {
   }
   return local(c);
  }
+ static Palette device(Context c){
+  int mode=c.getResources().getConfiguration().uiMode;
+  return (mode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES?MONOCHROME:PAPER;
+ }
  static Palette local(Context c){
-  String key=Signal.prefs(c).getString("theme","EVA");
+  String key=Signal.prefs(c).getString("theme",null);
+  if(key==null)return device(c);
   for(Palette theme:values())if(theme.name().equals(key))return theme;
   return EVA;
  }
