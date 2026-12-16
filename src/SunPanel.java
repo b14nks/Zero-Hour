@@ -55,7 +55,7 @@ final class SunPanel extends Dialog implements LocationListener {
   h.flex(bar,h.button("SET",true,this::submit));
   h.fill(page,bar,54);
   ScrollView scroll=new ScrollView(h);scroll.addView(page);
-  setContentView(scroll);show();getWindow().setLayout(h.dp(Math.min(410,h.width()-16)),-2);
+  Screen.popup(h,this,scroll,410);
  }
  EditText field(LinearLayout page,String name){
   EditText e=new EditText(h);

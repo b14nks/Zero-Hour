@@ -61,11 +61,12 @@ final class Aero {
   public int getOpacity(){return PixelFormat.TRANSLUCENT;}
  }
  static final class Sky extends Drawable {
+  static final int TOP=0xff92dbff,BOTTOM=0xffceff86;
   final Paint p=new Paint(1);
   Shader sky;
   protected void onBoundsChange(Rect b){
    if(b.height()>0)sky=new LinearGradient(0,0,0,b.height(),
-     new int[]{0xff92dbff,0xffd9faff,0xff72d4fa,0xffabf5f0,0xffceff86},
+     new int[]{TOP,0xffd9faff,0xff72d4fa,0xffabf5f0,BOTTOM},
      new float[]{0,.19f,.52f,.9f,1},CLAMP);
   }
   public void draw(Canvas c){

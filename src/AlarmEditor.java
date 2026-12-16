@@ -42,10 +42,8 @@ final class AlarmEditor {
    sound=state==null?AlarmTone.stored(h,time):state.getString("tone");
    repeatPage();
   }
-  dialog.setContentView(panel);
   dialog.setOnDismissListener(d->{if(h.editor==this)h.editor=null;});
-  dialog.show();
-  dialog.getWindow().setLayout(h.dp(Math.min(420,h.width()-16)),ViewGroup.LayoutParams.WRAP_CONTENT);
+  Screen.popup(h,dialog,panel,420);
   if(!first&&state!=null&&state.getBoolean("soundOpen"))
    sounds=new ToneDialog(this,state.getString("pendingSound"));
  }
@@ -58,13 +56,15 @@ final class AlarmEditor {
   b.setText(title);b.setTypeface(colors.font(),Typeface.BOLD);
   b.setAutoSizeTextTypeUniformWithConfiguration(10,16,1,2);b.setMaxLines(1);
   b.setPadding(host.dp(3),0,host.dp(3),0);b.setTextColor(hot?colors.bg:colors.fg);
-  if(colors==Palette.AERO)b.setBackgroundTintList(null);
+  b.setBackgroundTintList(null);
   colors.surface(b,hot?colors.accent:colors.panel);b.setOnClickListener(v->run.run());
+  if(!hot&&target.getChildCount()==0)Screen.secondary(host,b);
   host.flex(target,b);
  }
  void timePage(){
   picker=(TimePicker)dialog.getLayoutInflater().inflate(R.layout.alarm_time,content,false);
-  picker.setIs24HourView(true);picker.setHour(minute/60);picker.setMinute(minute%60);
+  picker.setIs24HourView(android.text.format.DateFormat.is24HourFormat(host));picker.setHour(minute/60);picker.setMinute(minute%60);
+  Screen.wheels(host,picker);
   content.addView(picker);
   picker.setOnTimeChangedListener((v,h,m)->minute=h*60+m);
   action("Next",true,()->{
@@ -118,6 +118,7 @@ final class AlarmEditor {
   host.saveAlarm(minute,days,sound);dialog.dismiss();
  }
  void store(Bundle b){
+  if(picker!=null)picker.clearFocus();
   if(sounds!=null&&sounds.isShowing()){
    b.putBoolean("soundOpen",true);b.putString("pendingSound",sounds.selection);
   }

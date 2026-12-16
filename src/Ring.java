@@ -43,17 +43,19 @@ public final class Ring extends Activity {
   else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   ScrollView sc=new ScrollView(this);sc.setFillViewport(true);
-  sc.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+
   HexField panel=new HexField(this,id,true);
-  panel.setOrientation(1);panel.setPadding(dp(22),dp(18),dp(22),dp(18));panel.setBackgroundColor(colors.bg);
-  panel.addView(new Main.Mark(this,4,colors.alert),-1,dp(48));
-  panel.addView(label(id==1?"TIMER COMPLETE":"ALARM ACTIVE",36,colors.alert),-1,dp(66));
-  if(Signal.prefs(this).getBoolean("jp",true))panel.addView(label(id==1?"時間切れ":"警 報",22,colors.fg),-1,dp(38));
-  time=label("",76,colors.fg);if(colors.flatEva()||colors==Palette.AERO)ThemedDigits.styleTime(time);panel.addView(time,-1,dp(128));
+  boolean compact=getResources().getConfiguration().screenHeightDp<520;
+  int pad=dp(compact?4:18);
+  panel.setOrientation(1);panel.setPadding(dp(22),pad,dp(22),pad);
+  if(!compact)panel.addView(new Main.Mark(this,4,colors.alert),-1,dp(48));
+  panel.addView(label(id==1?"TIMER COMPLETE":"ALARM ACTIVE",36,colors.alert),-1,dp(compact?36:66));
+  if(!compact&&Signal.prefs(this).getBoolean("jp",true))panel.addView(label(id==1?"時間切れ":"警 報",22,colors.fg),-1,dp(38));
+  time=label("",76,colors.fg);if(colors.flatEva()||colors==Palette.AERO)ThemedDigits.styleTime(time);panel.addView(time,-1,dp(compact?48:128));
   if(id!=1)control(panel,"SNOOZE   /   05:00","snooze",colors.panel);
   control(panel,"DISMISS","dismiss",colors.alert);
-  panel.addView(new Main.Mark(this,4,colors.alert),-1,dp(48));
-  sc.addView(panel);setContentView(sc);
+  if(!compact)panel.addView(new Main.Mark(this,4,colors.alert),-1,dp(48));
+  sc.addView(panel);setContentView(sc);Screen.edge(getWindow(),sc,colors);
  }
  @Override protected void onResume(){super.onResume();if(id!=0)handler.post(tick);}
  @Override protected void onPause(){handler.removeCallbacks(tick);super.onPause();}

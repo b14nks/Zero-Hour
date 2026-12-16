@@ -51,10 +51,8 @@ final class ToneDialog extends Dialog {
   editor.action(actions,"More…",false,()->{stopPreview();owner.pick();});
   editor.action(actions,"Apply",true,this::apply);
   h.fill(panel,actions,52);
-  setContentView(panel);
   setOnDismissListener(d->{if(owner.sounds==this)owner.sounds=null;});
-  show();
-  getWindow().setLayout(h.dp(Math.min(420,h.width()-16)),ViewGroup.LayoutParams.WRAP_CONTENT);
+  Screen.popup(h,this,panel,420);
   new Thread(this::load,"ZeroHour-tones").start();
  }
  void load(){

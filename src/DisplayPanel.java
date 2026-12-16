@@ -94,8 +94,7 @@ final class DisplayPanel extends Dialog {
    android.view.View line=new android.view.View(h);line.setBackgroundColor(colors.line);h.fill(list,line,1);
   }
   h.fill(page,h.button("CANCEL",false,gallery::cancel),50);
-  gallery.setContentView(page);gallery.show();
-  gallery.getWindow().setLayout(h.dp(Math.min(430,h.width()-16)),-2);
+  Screen.popup(h,gallery,page,430);
   int selected=themes?chosen.ordinal():scene.ordinal();
   sc.post(()->sc.scrollTo(0,Math.max(0,list.getChildAt(2*selected).getTop()-h.dp(70))));
  }
@@ -176,7 +175,8 @@ final class DisplayPanel extends Dialog {
     catch(ActivityNotFoundException e){Toast.makeText(h,"Check special app access in Settings",Toast.LENGTH_LONG).show();}
    }),52);
   }
-  LinearLayout bar=h.row();h.flex(bar,h.button("CANCEL",false,this::cancel));
+  LinearLayout bar=h.row();TextView cancel=h.button("CANCEL",false,this::cancel);
+  Screen.secondary(h,cancel);h.flex(bar,cancel);
   h.flex(bar,h.button("APPLY",true,()->{
    SharedPreferences.Editor e=h.p.edit().putInt("face",group.getCheckedRadioButtonId()-100);
    for(int i=0;i<KEYS.length;i++)e.putBoolean(KEYS[i],toggles[i].isChecked());
@@ -191,6 +191,6 @@ final class DisplayPanel extends Dialog {
    ClockWidget.refresh(h);AlarmWidget.refresh(h);
    h.recreate();
   }));
-  h.fill(panel,bar,54);setContentView(panel);show();getWindow().setLayout(h.dp(Math.min(430,h.width()-16)),-2);
+  h.fill(panel,bar,54);Screen.popup(h,this,panel,430);
  }
 }

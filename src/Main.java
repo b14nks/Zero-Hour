@@ -53,12 +53,7 @@ public class Main extends Activity {
   if(state!=null)tab=state.getInt("tab");
   else if("alarms".equals(getIntent().getAction()))tab=1;
   else if("timers".equals(getIntent().getAction()))tab=3;
-  LinearLayout root=column();if(colors==Palette.AERO)root.setBackground(new Aero.Sky());else root.setBackgroundColor(colors.bg);
-  root.setOnApplyWindowInsetsListener((v,i)->{
-   v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
-  });
-  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|
-   (colors.light()?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
+  LinearLayout root=column();
   LinearLayout header=column();header.setPadding(dp(18),dp(8),dp(18),0);
   LinearLayout head=row();
   TextView name=label("ZEROHOUR /",21,colors.accent);
@@ -87,12 +82,14 @@ public class Main extends Activity {
   fill(root,header,58);
   body=column();body.setPadding(dp(18),0,dp(18),dp(12));
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(body);
-  flex(root,scroll);nav=row();fill(root,nav,70);setContentView(root);show();
-  if(state!=null&&state.containsKey("minute"))
+  flex(root,scroll);nav=row();fill(root,nav,70);setContentView(root);Screen.edge(getWindow(),root,colors);show();
+  if(state!=null&&state.containsKey("durationDraft"))durationDialog=new DurationDialog(this,state.getLong("durationDraft"));
+  else if(state!=null&&state.containsKey("minute"))
    editor=new AlarmEditor(this,state.getInt("minute"),state.getBoolean("first"),state);
  }
- protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);if(editor!=null)editor.store(b);}
- protected void onDestroy(){if(settings!=null)settings.dismiss();if(editor!=null){if(editor.sounds!=null)editor.sounds.dismiss();editor.dialog.dismiss();}super.onDestroy();}
+ protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);if(editor!=null)editor.store(b);
+  if(durationDialog!=null&&durationDialog.isShowing())b.putLong("durationDraft",durationDialog.seconds());}
+ protected void onDestroy(){if(durationDialog!=null)durationDialog.dismiss();if(settings!=null)settings.dismiss();if(editor!=null){if(editor.sounds!=null)editor.sounds.dismiss();editor.dialog.dismiss();}super.onDestroy();}
  protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
   if(request==AlarmEditor.PICK&&result==RESULT_OK&&data!=null&&editor!=null&&!editor.choosingTime)
@@ -250,17 +247,8 @@ public class Main extends Activity {
    show();
   });
  }
- void chooseDuration(){
-  LinearLayout l=row();NumberPicker[] fields=new NumberPicker[3];
-  long value=remaining()/1000;
-  for(int i=0;i<3;i++){
-   NumberPicker n=fields[i]=new NumberPicker(this);n.setMaxValue(i==0?99:59);
-   n.setValue((int)(i==0?value/3600:i==1?value/60%60:value%60));l.addView(n);
-   l.addView(label(new String[]{" h "," m "," s "}[i],16,colors.accent));
-  }
-  new AlertDialog.Builder(this).setTitle("Timer duration").setView(l).setNegativeButton("Cancel",null)
-   .setPositiveButton("Set",(dialog,w)->{l.clearFocus();duration(1000L*(fields[0].getValue()*3600+fields[1].getValue()*60+fields[2].getValue()));}).show();
- }
+ DurationDialog durationDialog;
+ void chooseDuration(){durationDialog=new DurationDialog(this,remaining()/1000);}
  AlarmEditor editor;
  void repeatDialog(int minute){editor=new AlarmEditor(this,minute,false,null);}
  void saveAlarm(int minute,int mask,String tone){
