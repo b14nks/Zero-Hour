@@ -15,8 +15,8 @@ final class DisplayPanel extends Dialog {
  static final String[] FACES={"Digital + Synapse","Synapse only","Digital only"};
  final Main host;
  Palette chosen;
- Landscape scene;
- final Switch dynamic,follow;
+ Landscape scene,localScene;
+ final Switch dynamic,follow,followScene;
  Palette localChoice;
  final TextView sharingHint;
  Switch glowSwitch;
@@ -31,7 +31,7 @@ final class DisplayPanel extends Dialog {
   if(glowSwitch!=null)glowSwitch.setVisibility(chosen.flatEva()?android.view.View.GONE:android.view.View.VISIBLE);
   sunButton.setText(sun==null?"Sunrise / sunset   •   Set location  ›":"Sunrise / sunset   •   Local  ›");
   sunButton.setVisibility(dynamic.isChecked()?0:8);
-  sharingHint.setVisibility(follow.isChecked()?android.view.View.VISIBLE:android.view.View.GONE);
+  sharingHint.setVisibility((follow.isChecked()||followScene.isChecked())?android.view.View.VISIBLE:android.view.View.GONE);
   themeButton.setText("Theme   /   "+chosen.label+"   ›");
   sceneButton.setText("Landscape   /   "+scene.label+"   ›");
   preview.removeAllViews();preview.setBackgroundColor(chosen.bg);
@@ -76,7 +76,8 @@ final class DisplayPanel extends Dialog {
    row.setSelected(selected);row.setFocusable(true);row.setContentDescription(name);
    row.setOnClickListener(v->{
     if(themes){localChoice=t;follow.setChecked(false);chosen=t;}
-    scene=l;refreshPreview();gallery.dismiss();
+    else{localScene=l;followScene.setChecked(false);scene=l;}
+    refreshPreview();gallery.dismiss();
    });
    h.fill(list,row,themes?60:56);
    android.view.View line=new android.view.View(h);line.setBackgroundColor(colors.line);h.fill(list,line,1);
@@ -98,13 +99,22 @@ final class DisplayPanel extends Dialog {
   panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
   host=h;chosen=colors;scene=Landscape.current(h);
   localChoice=Palette.local(h);
+  localScene=Landscape.local(h);
+  followScene=new Switch(h);
+  followScene.setText("Follow KRNL landscape");
+  followScene.setTextColor(colors.fg);followScene.setTypeface(Typeface.MONOSPACE);
+  followScene.setChecked(h.p.getBoolean(KrnlLandscapeReceiver.FOLLOW,false));
+  followScene.setOnCheckedChangeListener((button,on)->{
+   scene=on&&h.p.getBoolean(KrnlLandscapeReceiver.FOLLOW,false)?Landscape.current(h):localScene;
+   refreshPreview();
+  });
   follow=new Switch(h);
   follow.setText("Follow KRNL theme");
   follow.setTextColor(colors.fg);follow.setTypeface(Typeface.MONOSPACE);
   follow.setChecked(h.p.getBoolean(KrnlThemeReceiver.FOLLOW,false));
   sharingHint=new TextView(h);
   sharingHint.setTextColor(colors.muted);
-  sharingHint.setText("Tap Apply, then enable Share preset in KRNL → App connections → Zero Hour. Picking a theme here stops following.");
+  sharingHint.setText("Tap Apply, then enable the matching switches in KRNL → App connections → Zero Hour. Choosing a local theme or landscape stops following that setting.");
   follow.setOnCheckedChangeListener((button,on)->{
    chosen=on?Palette.current(h):localChoice;
    refreshPreview();
@@ -124,9 +134,12 @@ final class DisplayPanel extends Dialog {
   LinearLayout themes=h.column();
   h.fill(themes,themeButton,50);
   h.fill(themes,follow,48);
-  themes.addView(sharingHint,-1,-2);
   items.addView(themes,-1,-2);
-  h.fill(items,sceneButton,50);
+  LinearLayout scenes=h.column();
+  h.fill(scenes,sceneButton,50);
+  h.fill(scenes,followScene,48);
+  scenes.addView(sharingHint,-1,-2);
+  items.addView(scenes,-1,-2);
   h.fill(items,dynamic,52);
   h.fill(items,sunButton,50);
   h.fill(items,h.label("CLOCK FACE",15,colors.secondary),34);
@@ -157,7 +170,8 @@ final class DisplayPanel extends Dialog {
    for(int i=0;i<KEYS.length;i++)e.putBoolean(KEYS[i],toggles[i].isChecked());
    if(sun==null)e.remove("sunLat").remove("sunLon");
    else e.putFloat("sunLat",(float)sun.lat).putFloat("sunLon",(float)sun.lon);
-   e.putString("landscape",scene.name()).putBoolean("dynamic",dynamic.isChecked());
+   KrnlLandscapeReceiver.configure(h,e,followScene.isChecked());
+   e.putString("landscape",localScene.name()).putBoolean("dynamic",dynamic.isChecked());
    KrnlThemeReceiver.configure(h,e,follow.isChecked());
    e.putString("theme",localChoice.name()).apply();dismiss();
    if(Palette.current(h)==colors){h.show();return;}

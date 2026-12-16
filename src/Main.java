@@ -102,7 +102,8 @@ public class Main extends Activity {
   else if("timers".equals(i.getAction())){tab=3;show();}
  }
  final SharedPreferences.OnSharedPreferenceChangeListener change=(prefs,key)->{
-  if(KrnlThemeReceiver.PRESET.equals(key))handler.post(this::refreshSharedTheme);
+  if(KrnlThemeReceiver.PRESET.equals(key)||KrnlLandscapeReceiver.SCENE.equals(key))
+   handler.post(this::refreshSharedAppearance);
   if(key==null||key.startsWith("due")||"alarms".equals(key))alarmChanged=true;
   if("alertEvent".equals(key)){
    int id=prefs.getInt("alertId",0);
@@ -112,12 +113,15 @@ public class Main extends Activity {
   if(key!=null&&(key.startsWith("due")||key.equals("dismissEvent"))&&tab==1)handler.post(this::show);
  };
  // Wait for open editors to finish before recreating the activity with a new palette.
- void refreshSharedTheme(){
-  if(!isFinishing()&&!isDestroyed()&&hasWindowFocus()&&Palette.current(this)!=colors)recreate();
+ Landscape displayedScene;
+ void refreshSharedAppearance(){
+  if(isFinishing()||isDestroyed()||!hasWindowFocus())return;
+  if(Palette.current(this)!=colors)recreate();
+  else if(tab==0&&Landscape.current(this)!=displayedScene)show();
  }
  @Override public void onWindowFocusChanged(boolean focused){
   super.onWindowFocusChanged(focused);
-  if(focused&&p!=null)refreshSharedTheme();
+  if(focused&&p!=null)refreshSharedAppearance();
  }
  protected void onResume(){super.onResume();p.registerOnSharedPreferenceChangeListener(change);show();handler.post(tick);}
  protected void onPause(){if(settings!=null&&settings.sunPanel!=null)settings.sunPanel.stop();p.unregisterOnSharedPreferenceChangeListener(change);handler.removeCallbacks(tick);if(editor!=null&&editor.sounds!=null)editor.sounds.stopPreview();super.onPause();}
@@ -159,7 +163,7 @@ public class Main extends Activity {
   }
   date=label("",16,colors.secondary);fill(body,date,48);
   if(tab==0){
-   Landscape scene=Landscape.current(this);
+   Landscape scene=displayedScene=Landscape.current(this);
    if(scene!=Landscape.NONE)fill(body,new Landscape.Banner(this,scene,colors),Math.min(102,(width()-36)/4));
   }
   if(tab==1)alarmScreen();

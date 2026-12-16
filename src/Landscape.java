@@ -13,9 +13,20 @@ enum Landscape {
  final String label;
  Landscape(String label){this.label=label;}
  static Landscape current(Context c){
-  String id=Signal.prefs(c).getString("landscape","NONE");
+  android.content.SharedPreferences p=Signal.prefs(c);
+  if(p.getBoolean(KrnlLandscapeReceiver.FOLLOW,false)){
+   Landscape shared=fromId(p.getString(KrnlLandscapeReceiver.SCENE,null));
+   if(shared!=null)return shared;
+  }
+  return local(c);
+ }
+ static Landscape local(Context c){
+  Landscape scene=fromId(Signal.prefs(c).getString("landscape",null));
+  return scene==null?NONE:scene;
+ }
+ static Landscape fromId(String id){
   for(Landscape scene:values())if(scene.name().equals(id))return scene;
-  return NONE;
+  return null;
  }
  static Solar savedSun(Context c){
   android.content.SharedPreferences p=Signal.prefs(c);

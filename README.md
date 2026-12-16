@@ -22,12 +22,14 @@ For a manual install, [download ZeroHour.apk](https://github.com/b14nks/Zero-Hou
 
 ## Follow KRNL
 
-Update both [KRNL](https://github.com/b14nks/KRNL/releases/latest) and ZeroHour before enabling preset sharing. ZeroHour 2.11 adds support for this setting.
+Theme sharing is available from ZeroHour 2.11. Landscape sharing requires ZeroHour 2.12 or later and a [KRNL release](https://github.com/b14nks/KRNL/releases/latest) with **Share landscape** in the same Android profile.
 
-1. In ZeroHour, open the gear, enable **Follow KRNL theme** and tap **Apply**.
-2. In the same Android profile, open **KRNL → Settings → App connections → Zero Hour** and enable **Share preset**.
+1. In ZeroHour, open the gear, enable **Follow KRNL theme**, **Follow KRNL landscape**, or both, and tap **Apply**.
+2. In **KRNL → Settings → App connections → Zero Hour**, enable the corresponding **Share preset** or **Share landscape** switches.
 
-ZeroHour follows the last preset KRNL sends. All 19 built-in presets are supported. Custom colors, landscapes, location, alarms and timers stay separate. Previewing a launcher theme does not apply it. Turning off sharing in KRNL stops new updates. To restore your previous ZeroHour theme, switch off **Follow KRNL theme** and apply. Selecting a local theme and applying also stops following.
+ZeroHour follows the last applied choice for each enabled setting. All 19 presets and nine scenes are supported. **None** hides the landscape. Previews, custom colors, weather, location, motion settings, alarms and timers stay separate. ZeroHour uses its own sunrise and sunset settings.
+
+Turning off sharing in KRNL stops new updates. Turning off either switch in ZeroHour and tapping **Apply** restores the previous local choice. Choosing a local theme or landscape and applying stops following just that setting.
 
 ## Themes
 

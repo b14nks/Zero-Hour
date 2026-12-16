@@ -12,14 +12,18 @@ public final class KrnlThemeReceiver extends BroadcastReceiver {
  static final String PRESET="krnlPreset";
 
  static void configure(Context c,SharedPreferences.Editor edit,boolean follow){
+  setEnabled(c,KrnlThemeReceiver.class,follow);
+  edit.putBoolean(FOLLOW,follow);
+  if(!follow)edit.remove(PRESET);
+ }
+
+ static void setEnabled(Context c,Class<? extends BroadcastReceiver> receiver,boolean follow){
   PackageManager pm=c.getPackageManager();
-  ComponentName target=new ComponentName(c,KrnlThemeReceiver.class);
+  ComponentName target=new ComponentName(c,receiver);
   int state=follow?PackageManager.COMPONENT_ENABLED_STATE_ENABLED:
       PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
   if(pm.getComponentEnabledSetting(target)!=state)
    pm.setComponentEnabledSetting(target,state,PackageManager.DONT_KILL_APP);
-  edit.putBoolean(FOLLOW,follow);
-  if(!follow)edit.remove(PRESET);
  }
 
  // Reject a missing permission or a similarly named permission owned by another app.
