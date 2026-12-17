@@ -6,8 +6,8 @@ final class Solar {
  final double lat,lon;
  Solar(double latitude,double longitude){
   if(!(abs(latitude)<=90 && abs(longitude)<=180))throw new IllegalArgumentException();
-  lat=round(latitude*100)/100.0;
-  lon=round(longitude*100)/100.0;
+  lat=round(latitude*10)/10.0;
+  lon=round(longitude*10)/10.0;
  }
 
  // US Naval Observatory solar coordinates, https://aa.usno.navy.mil/faq/sun_approx

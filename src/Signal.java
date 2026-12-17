@@ -7,6 +7,7 @@ import java.time.*;
 import java.util.*;
 
 public class Signal extends BroadcastReceiver {
+ static final String HIDE_TIMES="hideAlarmTimes";
  static final String CHANNEL="rings";
  static final int FLAGS=PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE;
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("clock",0);}
@@ -71,10 +72,12 @@ public class Signal extends BroadcastReceiver {
  static void alert(Context c,int id){
   channel(c);
   PendingIntent screen=PendingIntent.getActivity(c,id,screen(c,id),FLAGS);
+  boolean hide=id!=1&&prefs(c).getBoolean(HIDE_TIMES,false);
   Notification.Builder b=new Notification.Builder(c,AlarmTone.channel(c,id)).setSmallIcon(R.drawable.zerohour)
-   .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
+   .setCategory(Notification.CATEGORY_ALARM).setVisibility(hide?Notification.VISIBILITY_PRIVATE:Notification.VISIBILITY_PUBLIC)
    .setContentTitle(id==1?"Timer complete":"ZeroHour • Alarm")
-   .setContentText(id==1?"Time is up":String.format(Locale.US,"%02d:%02d",(id-10)/60,(id-10)%60))
+   .setShowWhen(!hide)
+   .setContentText(id==1?"Time is up":hide?"Alarm ringing":String.format(Locale.US,"%02d:%02d",(id-10)/60,(id-10)%60))
    .setContentIntent(screen).setTimeoutAfter(300000)
    .addAction(0,"Dismiss",action(c,id,"dismiss"));
   if(id!=1)b.addAction(0,"Snooze 5 min",action(c,id,"snooze"));

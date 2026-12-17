@@ -16,7 +16,7 @@ final class DisplayPanel extends Dialog {
  final Main host;
  Palette chosen;
  Landscape scene,localScene;
- final Switch dynamic,follow,followScene;
+ final Switch dynamic,follow,followScene,hideTimes;
  Palette localChoice;
  boolean deviceTheme;
  final TextView sharingHint;
@@ -169,6 +169,12 @@ final class DisplayPanel extends Dialog {
    sw.setTypeface(colors.font());sw.setTextColor(colors.fg);
    sw.setChecked(h.p.getBoolean(KEYS[i],i==0||i==4||i==6));h.fill(items,sw,52);
   }
+  h.fill(items,h.label("PRIVACY",15,colors.secondary),40);
+  hideTimes=new Switch(getContext());
+  hideTimes.setText("Hide alarm times in notifications");
+  hideTimes.setTextColor(colors.fg);hideTimes.setTypeface(colors.font());
+  hideTimes.setChecked(h.p.getBoolean(Signal.HIDE_TIMES,false));
+  hideTimes.setMinHeight(h.dp(52));items.addView(hideTimes,-1,-2);
   if(Build.VERSION.SDK_INT>=34){
    h.fill(items,h.button("FULL-SCREEN ALARM ACCESS",false,()->{
     try{h.startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,Uri.parse("package:"+h.getPackageName())));}
@@ -180,6 +186,7 @@ final class DisplayPanel extends Dialog {
   h.flex(bar,h.button("APPLY",true,()->{
    SharedPreferences.Editor e=h.p.edit().putInt("face",group.getCheckedRadioButtonId()-100);
    for(int i=0;i<KEYS.length;i++)e.putBoolean(KEYS[i],toggles[i].isChecked());
+   e.putBoolean(Signal.HIDE_TIMES,hideTimes.isChecked());
    if(sun==null)e.remove("sunLat").remove("sunLon");
    else e.putFloat("sunLat",(float)sun.lat).putFloat("sunLon",(float)sun.lon);
    KrnlLandscapeReceiver.configure(h,e,followScene.isChecked());

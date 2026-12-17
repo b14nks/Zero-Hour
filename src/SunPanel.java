@@ -40,7 +40,7 @@ final class SunPanel extends Dialog implements LocationListener {
   search.addView(find,h.dp(74),h.dp(48));
   h.fill(page,search,56);
   h.fill(page,h.label("Offline postal data • GeoNames CC BY 4.0",12,h.colors.muted),24);
-  status=h.label("Coordinates rounded to 0.01°",14,h.colors.secondary);
+  status=h.label("Coordinates rounded to 0.1°",14,h.colors.secondary);
   h.fill(page,status,36);
   h.fill(page,h.button("USE APPROXIMATE LOCATION",false,this::locate),52);
   h.fill(page,h.label("LATITUDE / LONGITUDE  •  − for S or W",13,h.colors.secondary),34);

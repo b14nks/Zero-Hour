@@ -28,6 +28,15 @@ enum Landscape {
   for(Landscape scene:values())if(scene.name().equals(id))return scene;
   return null;
  }
+ // Replace older two-decimal preferences even when landscapes are disabled.
+ static void reduceSavedPrecision(Context c){
+  Solar point=savedSun(c);
+  if(point==null)return;
+  android.content.SharedPreferences p=Signal.prefs(c);
+  float lat=(float)point.lat,lon=(float)point.lon;
+  if(p.getFloat("sunLat",0)!=lat||p.getFloat("sunLon",0)!=lon)
+   p.edit().putFloat("sunLat",lat).putFloat("sunLon",lon).apply();
+ }
  static Solar savedSun(Context c){
   android.content.SharedPreferences p=Signal.prefs(c);
   return p.contains("sunLat")&&p.contains("sunLon")?new Solar(p.getFloat("sunLat",0),p.getFloat("sunLon",0)):null;

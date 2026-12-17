@@ -49,7 +49,7 @@ public class Main extends Activity {
  protected void onCreate(Bundle state){
   colors=Palette.current(this);
   if(colors.app!=0)setTheme(colors.app);
-  super.onCreate(state);p=prefs(this);channel(this);
+  super.onCreate(state);p=prefs(this);Landscape.reduceSavedPrecision(this);channel(this);
   if(state!=null)tab=state.getInt("tab");
   else if("alarms".equals(getIntent().getAction()))tab=1;
   else if("timers".equals(getIntent().getAction()))tab=3;
