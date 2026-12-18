@@ -16,7 +16,7 @@ def icon():
         return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
     def pixel(x,y):
         if 38**2<(x*x+y*y)<44**2 or abs(x)<3 and -27<y<2 or 0<=x<21 and abs(y-.7*x)<4:
-            return bytes.fromhex('ff702e')
+            return bytes.fromhex('ED171F')
         return bytes.fromhex('090c0d')
     pixels=b''.join(b'\0'+b''.join(pixel(x,y) for x in range(-48,48)) for y in range(-48,48))
     return b'\x89PNG\r\n\x1a\n'+block(b'IHDR',struct.pack('>IIBBBBB',96,96,8,2,0,0,0))+block(b'IDAT',zlib.compress(pixels))+block(b'IEND',b'')
